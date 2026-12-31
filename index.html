@@ -4,79 +4,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
 <title>نواة | NAWA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:22px 16px}
-.container{max-width:600px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;padding:15px 0 30px}
-.logo{font-size:28px;font-weight:bold;color:#dfbd70}
-.tag{color:#999;font-size:12px}
-h1{font-size:25px;margin-bottom:7px}
-.sub{color:#999;font-size:14px}
-.card{background:linear-gradient(140deg,#302719,#111);border:1px solid #806333;border-radius:20px;padding:25px;margin:22px 0}
-.small{color:#c9b68c;font-size:14px}
-.balance{font-size:36px;font-weight:bold;color:#f2d58b;margin:13px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:1px solid #806333;border-radius:13px;background:#dfbd70;color:#17120a;padding:15px;font-size:15px;font-weight:bold}
-.secondary{background:#171717;color:#e6ca88}
-.section{background:#141414;border:1px solid #292929;border-radius:17px;padding:18px;margin-top:17px}
-.section h3{color:#e6c777;margin-top:0}
-.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #292929;font-size:14px}
-.muted{color:#999}
-.notice{color:#d2c39d;background:#211d14;border:1px solid #514324;border-radius:12px;padding:14px;font-size:13px;line-height:1.8;margin-top:18px}
-footer{text-align:center;color:#777;font-size:12px;margin-top:28px}
+body{margin:0;background:#080808;color:#f4d27a;font-family:Arial,sans-serif;padding:25px}
+.container{max-width:430px;margin:45px auto;background:#151515;padding:25px;border:1px solid #8b6b25;border-radius:18px}
+h1{text-align:center;font-size:38px;margin-bottom:5px}
+.sub{text-align:center;color:#aaa;margin-bottom:28px}
+input{width:100%;padding:14px;margin:9px 0;background:#222;border:1px solid #555;border-radius:9px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;background:#d5ad50;color:#111;border:0;border-radius:9px;font-size:17px;font-weight:bold}
+button.secondary{background:#333;color:#f4d27a}
+#message{text-align:center;color:#fff;line-height:1.8;margin-top:16px}
+#account{display:none;text-align:center}
+.balance{font-size:30px;margin:25px 0;color:#f4d27a}
+small{color:#aaa}
 </style>
 </head>
 <body>
 <div class="container">
-<header>
-<div>
-<div class="logo">NAWA | نواة</div>
-<div class="tag">منصتك الرقمية</div>
-</div>
-<div>🌙</div>
-</header>
+<h1>NAWA</h1>
+<div class="sub">نواة — بوابتك الرقمية</div>
 
-<h1>مرحباً بك في نواة</h1>
-<div class="sub">لوحة التحكم الرئيسية</div>
-
-<div class="card">
-<div class="small">رصيدك التجريبي</div>
-<div class="balance">100.00 USDT</div>
-<div class="small">رصيد افتراضي للعرض فقط</div>
+<div id="auth">
+<h3 id="heading">إنشاء حساب جديد</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="signup">إنشاء حساب</button>
+<button id="login" class="secondary">تسجيل الدخول</button>
+<div id="message"></div>
 </div>
 
-<div class="grid">
-<button onclick="demo('الإيداع')">＋ إيداع تجريبي</button>
-<button class="secondary" onclick="demo('السحب')">↗ سحب تجريبي</button>
+<div id="account">
+<h2>أهلاً بك في نواة</h2>
+<p id="userEmail"></p>
+<div class="balance">100 USDT</div>
+<small>رصيد تجريبي فقط — ليس أموالاً حقيقية</small>
+<button class="secondary" id="logout">تسجيل الخروج</button>
 </div>
-
-<div class="section">
-<h3>ملخص الحساب</h3>
-<div class="item"><span class="muted">حالة الحساب</span><span>تجريبي</span></div>
-<div class="item"><span class="muted">العملة</span><span>USDT</span></div>
-<div class="item"><span class="muted">الشبكة</span><span>TRC20</span></div>
-</div>
-
-<div class="section">
-<h3>آخر العمليات</h3>
-<div id="history" class="muted">لا توجد عمليات بعد.</div>
-</div>
-
-<div class="notice">
-تنبيه: هذه نسخة تجريبية فقط. لا تستقبل أو ترسل أموالاً حقيقية ولا تقدم عوائد مالية.
-</div>
-
-<footer>NAWA © 2026</footer>
 </div>
 
 <script>
-function demo(type){
-alert(type+" تجريبي فقط. لا توجد معاملة مالية حقيقية.");
-document.getElementById("history").textContent="تم الضغط على زر "+type+" — تجربة فقط.";
+const SUPABASE_URL = "https://xgngetzbgrrjinlikqpf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const auth = document.getElementById("auth");
+const account = document.getElementById("account");
+const message = document.getElementById("message");
+
+function showMessage(text){
+  message.textContent = text;
 }
+
+async function updateScreen(user){
+  if(user){
+    auth.style.display = "none";
+    account.style.display = "block";
+    document.getElementById("userEmail").textContent = user.email;
+  }else{
+    auth.style.display = "block";
+    account.style.display = "none";
+  }
+}
+
+document.getElementById("signup").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || password.length < 6){
+    showMessage("أدخل البريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.");
+    return;
+  }
+
+  showMessage("جاري إنشاء الحساب...");
+
+  const {data,error} = await client.auth.signUp({
+    email,
+    password,
+    options:{
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+
+  if(error){
+    showMessage(error.message);
+  }else if(data.session){
+    showMessage("تم إنشاء الحساب بنجاح.");
+    updateScreen(data.user);
+  }else{
+    showMessage("تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها لتفعيل الحساب.");
+  }
+};
+
+document.getElementById("login").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  showMessage("جاري تسجيل الدخول...");
+
+  const {data,error} = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage(error.message);
+  }else{
+    showMessage("تم تسجيل الدخول.");
+    updateScreen(data.user);
+  }
+};
+
+document.getElementById("logout").onclick = async () => {
+  await client.auth.signOut();
+  updateScreen(null);
+  showMessage("تم تسجيل الخروج.");
+};
+
+client.auth.onAuthStateChange((event,session) => {
+  updateScreen(session?.user || null);
+});
+
+client.auth.getSession().then(({data}) => {
+  updateScreen(data.session?.user || null);
+});
 </script>
 </body>
 </html>
