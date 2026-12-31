@@ -12,7 +12,7 @@ body{margin:0;background:#080b10;color:#f4f4f4;font-family:Arial,sans-serif}
 header{padding:22px;text-align:center;border-bottom:1px solid #b89545}
 .logo{font-size:32px;font-weight:bold;color:#d6b45c;letter-spacing:2px}
 .sub{color:#aaa;margin-top:6px}
-main{max-width:950px;margin:25px auto;padding:15px}
+main{max-width:1000px;margin:25px auto;padding:15px}
 .panel{background:#111720;border:1px solid #333b46;border-radius:14px;padding:20px;margin-bottom:18px}
 h2,h3{color:#d6b45c}
 input,select{width:100%;padding:13px;margin:8px 0;background:#080d14;color:white;border:1px solid #444;border-radius:8px}
@@ -30,6 +30,12 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .table-wrap{overflow-x:auto}
 .notice{padding:12px;background:#292315;border-radius:8px;color:#e8d59c;line-height:1.7}
 #message{padding:10px;color:#e7c76d;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.stat{background:#0a1018;border:1px solid #554727;border-radius:12px;padding:17px 10px;text-align:center;min-width:0}
+.stat .number{font-size:27px;font-weight:bold;color:#d6b45c;margin-top:9px;overflow-wrap:anywhere}
+.stat .label{font-size:13px;color:#bbb;line-height:1.5}
+.admin-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat .number{font-size:24px}}
 </style>
 </head>
 <body>
@@ -88,11 +94,52 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 
     <div id="adminPanel" class="hidden">
       <div class="panel">
-        <h2>لوحة المدير</h2>
-        <p class="muted">إدارة حسابات المستخدمين وطلبات العمليات التجريبية.</p>
+        <div class="admin-title">
+          <h2>لوحة المدير</h2>
+          <span class="gold">NAWA ADMIN</span>
+        </div>
+        <p class="muted">إحصائيات وإدارة حسابات المستخدمين والطلبات.</p>
+
+        <h3>إحصائيات المنصة</h3>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">إجمالي المستخدمين</div>
+            <div class="number" id="statUsers">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">إجمالي الطلبات</div>
+            <div class="number" id="statTotal">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">طلبات الإيداع</div>
+            <div class="number" id="statDeposits">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">طلبات السحب</div>
+            <div class="number" id="statWithdrawals">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">قيد المراجعة</div>
+            <div class="number" id="statPending">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">الطلبات المقبولة</div>
+            <div class="number" id="statApproved">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">الطلبات المرفوضة</div>
+            <div class="number" id="statRejected">—</div>
+          </div>
+        </div>
+
+        <button class="secondary" onclick="refreshAdmin()">تحديث الإحصائيات والبيانات</button>
+      </div>
+
+      <div class="panel">
         <h3>المستخدمون</h3>
         <div id="usersList">جارٍ تحميل المستخدمين...</div>
       </div>
+
       <div class="panel">
         <h3>طلبات الإيداع والسحب</h3>
         <div id="allRequests">جارٍ تحميل الطلبات...</div>
@@ -232,8 +279,7 @@ async function loadApp() {
   await loadMyRequests();
 
   if (isAdmin) {
-    await loadUsers();
-    await loadAllRequests();
+    await refreshAdmin();
   }
 }
 
@@ -260,7 +306,7 @@ async function createRequest() {
   message("تم إرسال طلبك التجريبي بنجاح.");
   await loadMyRequests();
 
-  if (isAdmin) await loadAllRequests();
+  if (isAdmin) await refreshAdmin();
 }
 
 async function loadMyRequests() {
@@ -301,12 +347,12 @@ async function loadUsers() {
 
   if (error) {
     box.textContent = "تعذر تحميل المستخدمين: " + error.message;
-    return;
+    return null;
   }
 
   if (!data.length) {
     box.textContent = "لا يوجد مستخدمون.";
-    return;
+    return 0;
   }
 
   box.innerHTML = `
@@ -320,6 +366,8 @@ async function loadUsers() {
         </tr>
       `).join("")}
     </table></div>`;
+
+  return data.length;
 }
 
 async function loadAllRequests() {
@@ -332,12 +380,12 @@ async function loadAllRequests() {
 
   if (error) {
     box.textContent = "تعذر تحميل الطلبات: " + error.message;
-    return;
+    return null;
   }
 
   if (!requests.length) {
     box.textContent = "لا توجد طلبات حالياً.";
-    return;
+    return requests;
   }
 
   const userIds = [...new Set(requests.map(r => r.user_id))];
@@ -349,7 +397,7 @@ async function loadAllRequests() {
 
   if (profileError) {
     box.textContent = "تعذر تحميل بيانات أصحاب الطلبات.";
-    return;
+    return null;
   }
 
   const profileMap = Object.fromEntries(
@@ -375,6 +423,41 @@ async function loadAllRequests() {
       </div>
     `;
   }).join("");
+
+  return requests;
+}
+
+async function refreshAdmin() {
+  if (!isAdmin) return;
+
+  message("جارٍ تحديث إحصائيات لوحة المدير...");
+
+  const [usersCount, requests] = await Promise.all([
+    loadUsers(),
+    loadAllRequests()
+  ]);
+
+  if (usersCount === null || requests === null) {
+    message("تعذر تحديث بعض بيانات لوحة المدير. راجع رسائل الأقسام.");
+    return;
+  }
+
+  const total = requests.length;
+  const deposits = requests.filter(r => r.request_type === "deposit").length;
+  const withdrawals = requests.filter(r => r.request_type === "withdraw").length;
+  const pending = requests.filter(r => r.status === "pending").length;
+  const approved = requests.filter(r => r.status === "approved").length;
+  const rejected = requests.filter(r => r.status === "rejected").length;
+
+  document.getElementById("statUsers").textContent = usersCount;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statDeposits").textContent = deposits;
+  document.getElementById("statWithdrawals").textContent = withdrawals;
+  document.getElementById("statPending").textContent = pending;
+  document.getElementById("statApproved").textContent = approved;
+  document.getElementById("statRejected").textContent = rejected;
+
+  message("تم تحديث إحصائيات لوحة المدير.");
 }
 
 async function updateRequest(id, status) {
@@ -391,8 +474,8 @@ async function updateRequest(id, status) {
   if (error) return message("تعذر تحديث الطلب: " + error.message);
 
   message("تم تحديث حالة الطلب التجريبي.");
-  await loadAllRequests();
   await loadMyRequests();
+  await refreshAdmin();
 }
 
 db.auth.onAuthStateChange((event, session) => {
