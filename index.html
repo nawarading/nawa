@@ -19,7 +19,6 @@ input,select{width:100%;padding:13px;margin:8px 0;background:#080d14;color:white
 button{padding:12px 17px;margin:5px 3px;border:0;border-radius:8px;background:#c6a34e;color:#111;font-weight:bold;cursor:pointer}
 button.secondary{background:#303946;color:white}
 button.danger{background:#8f3434;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
 .muted{color:#aaa;font-size:13px}
 .gold{color:#d6b45c}
 .balance{font-size:30px;color:#d6b45c;font-weight:bold;margin:15px 0}
@@ -48,8 +47,17 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
     <input id="email" type="email" placeholder="البريد الإلكتروني">
     <input id="password" type="password" placeholder="كلمة المرور">
     <input id="displayName" type="text" placeholder="الاسم (للحساب الجديد)">
-    <button id="signupBtn" onclick="signUp()">إنشاء حساب</button>
+    <button onclick="signUp()">إنشاء حساب</button>
     <button onclick="signIn()">تسجيل الدخول</button>
+    <button class="secondary" onclick="resetPassword()">نسيت كلمة المرور؟</button>
+  </section>
+
+  <section id="recoveryPanel" class="panel hidden">
+    <h2>تعيين كلمة مرور جديدة</h2>
+    <p class="muted">اكتب كلمة المرور الجديدة مرتين.</p>
+    <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
+    <input id="confirmPassword" type="password" placeholder="تأكيد كلمة المرور الجديدة">
+    <button onclick="saveNewPassword()">حفظ كلمة المرور</button>
   </section>
 
   <section id="userPanel" class="hidden">
@@ -100,6 +108,7 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 <script>
 const SUPABASE_URL = "https://xgngetzbgrrjinlikqpf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
+const SITE_URL = "https://nawarading.github.io/nawa/";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
@@ -129,8 +138,7 @@ async function signUp() {
   const name = document.getElementById("displayName").value.trim();
 
   if (!email || password.length < 6) {
-    message("أدخل البريد الإلكتروني وكلمة مرور لا تقل عن 6 أحرف.");
-    return;
+    return message("أدخل البريد الإلكتروني وكلمة مرور لا تقل عن 6 أحرف.");
   }
 
   const { error } = await db.auth.signUp({
@@ -153,12 +161,52 @@ async function signIn() {
   await loadApp();
 }
 
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    return message("اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور.");
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: SITE_URL
+  });
+
+  if (error) return message("تعذر إرسال رابط الاستعادة: " + error.message);
+
+  message("إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.");
+}
+
+async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (password.length < 6) {
+    return message("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+  }
+
+  if (password !== confirm) {
+    return message("كلمتا المرور غير متطابقتين.");
+  }
+
+  const { error } = await db.auth.updateUser({ password });
+
+  if (error) return message("تعذر تغيير كلمة المرور: " + error.message);
+
+  document.getElementById("recoveryPanel").classList.add("hidden");
+  document.getElementById("authPanel").classList.remove("hidden");
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmPassword").value = "";
+  message("تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمتك الجديدة.");
+}
+
 async function signOut() {
   await db.auth.signOut();
   currentUser = null;
   isAdmin = false;
   document.getElementById("authPanel").classList.remove("hidden");
   document.getElementById("userPanel").classList.add("hidden");
+  document.getElementById("recoveryPanel").classList.add("hidden");
   message("تم تسجيل الخروج.");
 }
 
@@ -170,6 +218,7 @@ async function loadApp() {
 
   currentUser = session.user;
   document.getElementById("authPanel").classList.add("hidden");
+  document.getElementById("recoveryPanel").classList.add("hidden");
   document.getElementById("userPanel").classList.remove("hidden");
   document.getElementById("userEmail").textContent = currentUser.email || "";
 
@@ -347,6 +396,14 @@ async function updateRequest(id, status) {
 }
 
 db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("authPanel").classList.add("hidden");
+    document.getElementById("userPanel").classList.add("hidden");
+    document.getElementById("recoveryPanel").classList.remove("hidden");
+    message("أدخل كلمة المرور الجديدة لحسابك.");
+    return;
+  }
+
   if (session) {
     setTimeout(() => loadApp(), 0);
   } else {
