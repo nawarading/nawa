@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>نواة | NAWA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ padding:22px 16px 40px;
+}
+.container{max-width:600px;margin:auto}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:12px 4px 28px;
+}
+.logo{font-size:27px;font-weight:900;color:#d9b45b;letter-spacing:2px}
+.tag{font-size:12px;color:#aaa}
+h1{font-size:25px;margin:12px 0 5px}
+.sub{color:#999;font-size:14px}
+.card{
+ background:linear-gradient(140deg,#252016,#111);
+ border:1px solid #574523;border-radius:20px;
+ padding:24px;margin:22px 0;
+}
+.small{color:#c4b58f;font-size:14px}
+.balance{font-size:38px;font-weight:800;margin:12px 0;color:#f2d58b}
+.currency{font-size:15px;color:#c6b88f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ border:1px solid #705b30;border-radius:13px;
+ background:#d7b45d;color:#17120a;
+ padding:15px;font-size:15px;font-weight:800;
+ cursor:pointer;
+}
+button.secondary{background:#171717;color:#e7cb85}
+.section{
+ background:#141414;border:1px solid #292929;
+ border-radius:17px;padding:18px;margin-top:16px;
+}
+.section h3{margin:0 0 12px;color:#e6c777}
+.item{display:flex;justify-content:space-between;
+ padding:12px 0;border-bottom:1px solid #292929;
+ font-size:14px}
+.muted{color:#999}
+.notice{
+ color:#c5b88f;background:#211d14;
+ border:1px solid #514324;border-radius:12px;
+ padding:13px;font-size:13px;line-height:1.8;margin-top:18px
+}
+footer{text-align:center;color:#777;font-size:12px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+ <div>
+  <div class="logo">NAWA | نواة</div>
+  <div class="tag">منصتك الرقمية التجريبية</div>
+ </div>
+ <div>🌙</div>
+</header>
+
+<h1>مرحباً بك في نواة</h1>
+<div class="sub">لوحة التحكم الرئيسية</div>
+
+<div class="card">
+ <div class="small">رصيدك التجريبي</div>
+ <div class="balance" id="balance">100.00 <span class="currency">USDT</span></div>
+ <div class="small">هذا رصيد افتراضي للعرض فقط</div>
+</div>
+
+<div class="grid">
+ <button onclick="demo('الإيداع')">＋ إيداع تجريبي</button>
+ <button class="secondary" onclick="demo('السحب')">↗ سحب تجريبي</button>
+</div>
+
+<div class="section">
+ <h3>ملخص الحساب</h3>
+ <div class="item">
+  <span class="muted">حالة الحساب</span>
+  <span>تجريبي</span>
+ </div>
+ <div class="item">
+  <span class="muted">العملة</span>
+  <span>USDT</span>
+ </div>
+ <div class="item">
+  <span class="muted">الشبكة</span>
+  <span>TRC20</span>
+ </div>
+</div>
+
+<div class="section">
+ <h3>آخر العمليات</h3>
+ <div id="history" class="muted">لا توجد عمليات تجريبية بعد.</div>
+</div>
+
+<div class="notice">
+ ⚠️ هذه نسخة تجريبية للواجهة فقط. لا يتم استقبال أو إرسال أموال حقيقية، ولا توجد أرباح أو عوائد مالية فعلية في هذا النموذج.
+</div>
+
+<footer>
+ NAWA © 2026 — جميع الحقوق محفوظة
+</footer>
+
+</div>
+
+<script>
+function demo(type){
+ alert(type + " تجريبي فقط. هذه النسخة لا تنفذ معاملات مالية حقيقية.");
+ const history=document.getElementById("history");
+ history.innerHTML="تمت تجربة زر " + type + " — عملية غير مالية.";
+}
+</script>
+</body>
+</html>
