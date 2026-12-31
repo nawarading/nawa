@@ -102,34 +102,13 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 
         <h3>إحصائيات المنصة</h3>
         <div class="stats">
-          <div class="stat">
-            <div class="label">إجمالي المستخدمين</div>
-            <div class="number" id="statUsers">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">إجمالي الطلبات</div>
-            <div class="number" id="statTotal">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">طلبات الإيداع</div>
-            <div class="number" id="statDeposits">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">طلبات السحب</div>
-            <div class="number" id="statWithdrawals">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">قيد المراجعة</div>
-            <div class="number" id="statPending">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">الطلبات المقبولة</div>
-            <div class="number" id="statApproved">—</div>
-          </div>
-          <div class="stat">
-            <div class="label">الطلبات المرفوضة</div>
-            <div class="number" id="statRejected">—</div>
-          </div>
+          <div class="stat"><div class="label">إجمالي المستخدمين</div><div class="number" id="statUsers">—</div></div>
+          <div class="stat"><div class="label">إجمالي الطلبات</div><div class="number" id="statTotal">—</div></div>
+          <div class="stat"><div class="label">طلبات الإيداع</div><div class="number" id="statDeposits">—</div></div>
+          <div class="stat"><div class="label">طلبات السحب</div><div class="number" id="statWithdrawals">—</div></div>
+          <div class="stat"><div class="label">قيد المراجعة</div><div class="number" id="statPending">—</div></div>
+          <div class="stat"><div class="label">الطلبات المقبولة</div><div class="number" id="statApproved">—</div></div>
+          <div class="stat"><div class="label">الطلبات المرفوضة</div><div class="number" id="statRejected">—</div></div>
         </div>
 
         <button class="secondary" onclick="refreshAdmin()">تحديث الإحصائيات والبيانات</button>
@@ -273,14 +252,11 @@ async function loadApp() {
     await db.rpc("is_nawa_admin");
 
   isAdmin = !adminError && adminResult === true;
-
   document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
 
   await loadMyRequests();
 
-  if (isAdmin) {
-    await refreshAdmin();
-  }
+  if (isAdmin) await refreshAdmin();
 }
 
 async function createRequest() {
@@ -311,6 +287,7 @@ async function createRequest() {
 
 async function loadMyRequests() {
   const box = document.getElementById("myRequests");
+
   const { data, error } = await db
     .from("transaction_requests")
     .select("*")
@@ -322,7 +299,7 @@ async function loadMyRequests() {
     return;
   }
 
-  if (!data.length) {
+  if (!data || !data.length) {
     box.textContent = "لا توجد طلبات حتى الآن.";
     return;
   }
@@ -337,8 +314,10 @@ async function loadMyRequests() {
   `).join("");
 }
 
+/* عرض المستخدمين مع عدد طلبات كل مستخدم */
 async function loadUsers() {
   const box = document.getElementById("usersList");
+  box.textContent = "جارٍ تحميل المستخدمين والطلبات...";
 
   const { data, error } = await db
     .from("profiles")
@@ -350,22 +329,46 @@ async function loadUsers() {
     return null;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.textContent = "لا يوجد مستخدمون.";
     return 0;
   }
 
+  const { data: requests, error: requestsError } = await db
+    .from("transaction_requests")
+    .select("user_id");
+
+  if (requestsError) {
+    box.textContent = "تعذر تحميل أعداد الطلبات: " + requestsError.message;
+    return null;
+  }
+
+  const requestCounts = {};
+
+  (requests || []).forEach(request => {
+    requestCounts[request.user_id] =
+      (requestCounts[request.user_id] || 0) + 1;
+  });
+
   box.innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>البريد الإلكتروني</th><th>الاسم</th><th>تاريخ التسجيل</th></tr>
-      ${data.map(u => `
+    <div class="table-wrap">
+      <table>
         <tr>
-          <td>${safe(u.email || "غير متوفر")}</td>
-          <td>${safe(u.display_name || "—")}</td>
-          <td>${safe(new Date(u.created_at).toLocaleDateString("ar"))}</td>
+          <th>البريد الإلكتروني</th>
+          <th>الاسم</th>
+          <th>عدد الطلبات</th>
+          <th>تاريخ التسجيل</th>
         </tr>
-      `).join("")}
-    </table></div>`;
+        ${data.map(u => `
+          <tr>
+            <td>${safe(u.email || "غير متوفر")}</td>
+            <td>${safe(u.display_name || "—")}</td>
+            <td><span class="gold">${requestCounts[u.user_id] || 0}</span></td>
+            <td>${safe(u.created_at ? new Date(u.created_at).toLocaleDateString("ar") : "—")}</td>
+          </tr>
+        `).join("")}
+      </table>
+    </div>`;
 
   return data.length;
 }
@@ -383,9 +386,9 @@ async function loadAllRequests() {
     return null;
   }
 
-  if (!requests.length) {
+  if (!requests || !requests.length) {
     box.textContent = "لا توجد طلبات حالياً.";
-    return requests;
+    return requests || [];
   }
 
   const userIds = [...new Set(requests.map(r => r.user_id))];
