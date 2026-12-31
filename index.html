@@ -3,136 +3,361 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>نواة | NAWA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#f4d27a;font-family:Arial,sans-serif;padding:25px}
-.container{max-width:430px;margin:45px auto;background:#151515;padding:25px;border:1px solid #8b6b25;border-radius:18px}
-h1{text-align:center;font-size:38px;margin-bottom:5px}
-.sub{text-align:center;color:#aaa;margin-bottom:28px}
-input{width:100%;padding:14px;margin:9px 0;background:#222;border:1px solid #555;border-radius:9px;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;background:#d5ad50;color:#111;border:0;border-radius:9px;font-size:17px;font-weight:bold}
-button.secondary{background:#333;color:#f4d27a}
-#message{text-align:center;color:#fff;line-height:1.8;margin-top:16px}
-#account{display:none;text-align:center}
-.balance{font-size:30px;margin:25px 0;color:#f4d27a}
-small{color:#aaa}
+body{margin:0;background:#080b10;color:#f4f4f4;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #b89545}
+.logo{font-size:32px;font-weight:bold;color:#d6b45c;letter-spacing:2px}
+.sub{color:#aaa;margin-top:6px}
+main{max-width:950px;margin:25px auto;padding:15px}
+.panel{background:#111720;border:1px solid #333b46;border-radius:14px;padding:20px;margin-bottom:18px}
+h2,h3{color:#d6b45c}
+input,select{width:100%;padding:13px;margin:8px 0;background:#080d14;color:white;border:1px solid #444;border-radius:8px}
+button{padding:12px 17px;margin:5px 3px;border:0;border-radius:8px;background:#c6a34e;color:#111;font-weight:bold;cursor:pointer}
+button.secondary{background:#303946;color:white}
+button.danger{background:#8f3434;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:#aaa;font-size:13px}
+.gold{color:#d6b45c}
+.balance{font-size:30px;color:#d6b45c;font-weight:bold;margin:15px 0}
+.hidden{display:none!important}
+.item{padding:13px;border-bottom:1px solid #333;line-height:1.8;overflow-wrap:anywhere}
+.status{color:#d6b45c}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+.notice{padding:12px;background:#292315;border-radius:8px;color:#e8d59c;line-height:1.7}
+#message{padding:10px;color:#e7c76d;line-height:1.6}
 </style>
 </head>
 <body>
-<div class="container">
-<h1>NAWA</h1>
-<div class="sub">نواة — بوابتك الرقمية</div>
+<header>
+  <div class="logo">NAWA | نواة</div>
+  <div class="sub">منصة نواة الرقمية</div>
+</header>
 
-<div id="auth">
-<h3 id="heading">إنشاء حساب جديد</h3>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="signup">إنشاء حساب</button>
-<button id="login" class="secondary">تسجيل الدخول</button>
-<div id="message"></div>
-</div>
+<main>
+  <div id="message"></div>
 
-<div id="account">
-<h2>أهلاً بك في نواة</h2>
-<p id="userEmail"></p>
-<div class="balance">100 USDT</div>
-<small>رصيد تجريبي فقط — ليس أموالاً حقيقية</small>
-<button class="secondary" id="logout">تسجيل الخروج</button>
-</div>
-</div>
+  <section id="authPanel" class="panel">
+    <h2>مرحباً بك في نواة</h2>
+    <p class="muted">سجّل الدخول أو أنشئ حساباً جديداً.</p>
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <input id="displayName" type="text" placeholder="الاسم (للحساب الجديد)">
+    <button id="signupBtn" onclick="signUp()">إنشاء حساب</button>
+    <button onclick="signIn()">تسجيل الدخول</button>
+  </section>
+
+  <section id="userPanel" class="hidden">
+    <div class="panel">
+      <h2>لوحة المستخدم</h2>
+      <p>أهلاً بك: <span id="userEmail" class="gold"></span></p>
+      <div class="muted">الرصيد التجريبي</div>
+      <div class="balance">100 USDT</div>
+      <div class="notice">هذا رصيد تجريبي للعرض فقط، وليس رصيداً مالياً قابلاً للسحب أو التحويل.</div>
+    </div>
+
+    <div class="panel">
+      <h3>إنشاء طلب تجريبي</h3>
+      <label>نوع الطلب</label>
+      <select id="requestType">
+        <option value="deposit">طلب إيداع تجريبي</option>
+        <option value="withdraw">طلب سحب تجريبي</option>
+      </select>
+      <label>المبلغ (USDT)</label>
+      <input id="requestAmount" type="number" min="1" max="1000000" step="0.01" placeholder="أدخل المبلغ">
+      <button onclick="createRequest()">إرسال الطلب</button>
+    </div>
+
+    <div class="panel">
+      <h3>طلباتي</h3>
+      <div id="myRequests" class="muted">جارٍ تحميل الطلبات...</div>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <div class="panel">
+        <h2>لوحة المدير</h2>
+        <p class="muted">إدارة حسابات المستخدمين وطلبات العمليات التجريبية.</p>
+        <h3>المستخدمون</h3>
+        <div id="usersList">جارٍ تحميل المستخدمين...</div>
+      </div>
+      <div class="panel">
+        <h3>طلبات الإيداع والسحب</h3>
+        <div id="allRequests">جارٍ تحميل الطلبات...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <button class="secondary" onclick="signOut()">تسجيل الخروج</button>
+    </div>
+  </section>
+</main>
 
 <script>
 const SUPABASE_URL = "https://xgngetzbgrrjinlikqpf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let isAdmin = false;
 
-const auth = document.getElementById("auth");
-const account = document.getElementById("account");
-const message = document.getElementById("message");
-
-function showMessage(text){
-  message.textContent = text;
+function message(text) {
+  document.getElementById("message").textContent = text;
 }
 
-async function updateScreen(user){
-  if(user){
-    auth.style.display = "none";
-    account.style.display = "block";
-    document.getElementById("userEmail").textContent = user.email;
-  }else{
-    auth.style.display = "block";
-    account.style.display = "none";
-  }
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
 }
 
-document.getElementById("signup").onclick = async () => {
+function statusText(status) {
+  if (status === "pending") return "قيد المراجعة";
+  if (status === "approved") return "مقبول";
+  if (status === "rejected") return "مرفوض";
+  return status;
+}
+
+async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+  const name = document.getElementById("displayName").value.trim();
 
-  if(!email || password.length < 6){
-    showMessage("أدخل البريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.");
+  if (!email || password.length < 6) {
+    message("أدخل البريد الإلكتروني وكلمة مرور لا تقل عن 6 أحرف.");
     return;
   }
 
-  showMessage("جاري إنشاء الحساب...");
-
-  const {data,error} = await client.auth.signUp({
+  const { error } = await db.auth.signUp({
     email,
     password,
-    options:{
-      emailRedirectTo: window.location.origin + window.location.pathname
-    }
+    options: { data: { name } }
   });
 
-  if(error){
-    showMessage(error.message);
-  }else if(data.session){
-    showMessage("تم إنشاء الحساب بنجاح.");
-    updateScreen(data.user);
-  }else{
-    showMessage("تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها لتفعيل الحساب.");
-  }
-};
+  if (error) return message(error.message);
+  message("تم إنشاء الحساب. افحص بريدك الإلكتروني إذا طُلب منك تأكيد الحساب.");
+}
 
-document.getElementById("login").onclick = async () => {
+async function signIn() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  showMessage("جاري تسجيل الدخول...");
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) return message(error.message);
 
-  const {data,error} = await client.auth.signInWithPassword({
-    email,
-    password
+  await loadApp();
+}
+
+async function signOut() {
+  await db.auth.signOut();
+  currentUser = null;
+  isAdmin = false;
+  document.getElementById("authPanel").classList.remove("hidden");
+  document.getElementById("userPanel").classList.add("hidden");
+  message("تم تسجيل الخروج.");
+}
+
+async function loadApp() {
+  const { data } = await db.auth.getSession();
+  const session = data.session;
+
+  if (!session) return;
+
+  currentUser = session.user;
+  document.getElementById("authPanel").classList.add("hidden");
+  document.getElementById("userPanel").classList.remove("hidden");
+  document.getElementById("userEmail").textContent = currentUser.email || "";
+
+  const { data: adminResult, error: adminError } =
+    await db.rpc("is_nawa_admin");
+
+  isAdmin = !adminError && adminResult === true;
+
+  document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+
+  await loadMyRequests();
+
+  if (isAdmin) {
+    await loadUsers();
+    await loadAllRequests();
+  }
+}
+
+async function createRequest() {
+  if (!currentUser) return message("سجّل الدخول أولاً.");
+
+  const type = document.getElementById("requestType").value;
+  const amount = Number(document.getElementById("requestAmount").value);
+
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    return message("أدخل مبلغاً صحيحاً أكبر من صفر.");
+  }
+
+  const { error } = await db.from("transaction_requests").insert({
+    user_id: currentUser.id,
+    request_type: type,
+    amount: amount,
+    status: "pending"
   });
 
-  if(error){
-    showMessage(error.message);
-  }else{
-    showMessage("تم تسجيل الدخول.");
-    updateScreen(data.user);
+  if (error) return message("تعذر إرسال الطلب: " + error.message);
+
+  document.getElementById("requestAmount").value = "";
+  message("تم إرسال طلبك التجريبي بنجاح.");
+  await loadMyRequests();
+
+  if (isAdmin) await loadAllRequests();
+}
+
+async function loadMyRequests() {
+  const box = document.getElementById("myRequests");
+  const { data, error } = await db
+    .from("transaction_requests")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل الطلبات.";
+    return;
   }
-};
 
-document.getElementById("logout").onclick = async () => {
-  await client.auth.signOut();
-  updateScreen(null);
-  showMessage("تم تسجيل الخروج.");
-};
+  if (!data.length) {
+    box.textContent = "لا توجد طلبات حتى الآن.";
+    return;
+  }
 
-client.auth.onAuthStateChange((event,session) => {
-  updateScreen(session?.user || null);
+  box.innerHTML = data.map(r => `
+    <div class="item">
+      <b>${r.request_type === "deposit" ? "إيداع تجريبي" : "سحب تجريبي"}</b><br>
+      المبلغ: ${safe(r.amount)} USDT<br>
+      الحالة: <span class="status">${safe(statusText(r.status))}</span><br>
+      <span class="muted">${safe(new Date(r.created_at).toLocaleString("ar"))}</span>
+    </div>
+  `).join("");
+}
+
+async function loadUsers() {
+  const box = document.getElementById("usersList");
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("user_id,email,display_name,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل المستخدمين: " + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    box.textContent = "لا يوجد مستخدمون.";
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="table-wrap"><table>
+      <tr><th>البريد الإلكتروني</th><th>الاسم</th><th>تاريخ التسجيل</th></tr>
+      ${data.map(u => `
+        <tr>
+          <td>${safe(u.email || "غير متوفر")}</td>
+          <td>${safe(u.display_name || "—")}</td>
+          <td>${safe(new Date(u.created_at).toLocaleDateString("ar"))}</td>
+        </tr>
+      `).join("")}
+    </table></div>`;
+}
+
+async function loadAllRequests() {
+  const box = document.getElementById("allRequests");
+
+  const { data: requests, error } = await db
+    .from("transaction_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل الطلبات: " + error.message;
+    return;
+  }
+
+  if (!requests.length) {
+    box.textContent = "لا توجد طلبات حالياً.";
+    return;
+  }
+
+  const userIds = [...new Set(requests.map(r => r.user_id))];
+
+  const { data: profiles, error: profileError } = await db
+    .from("profiles")
+    .select("user_id,email,display_name")
+    .in("user_id", userIds);
+
+  if (profileError) {
+    box.textContent = "تعذر تحميل بيانات أصحاب الطلبات.";
+    return;
+  }
+
+  const profileMap = Object.fromEntries(
+    (profiles || []).map(p => [p.user_id, p])
+  );
+
+  box.innerHTML = requests.map(r => {
+    const user = profileMap[r.user_id] || {};
+    const pending = r.status === "pending";
+
+    return `
+      <div class="item">
+        <b>${r.request_type === "deposit" ? "طلب إيداع تجريبي" : "طلب سحب تجريبي"}</b><br>
+        البريد: ${safe(user.email || "غير متوفر")}<br>
+        الاسم: ${safe(user.display_name || "—")}<br>
+        المبلغ: ${safe(r.amount)} USDT<br>
+        الحالة: <span class="status">${safe(statusText(r.status))}</span><br>
+        <span class="muted">${safe(new Date(r.created_at).toLocaleString("ar"))}</span><br>
+        ${pending ? `
+          <button onclick="updateRequest('${safe(r.id)}','approved')">قبول الطلب</button>
+          <button class="danger" onclick="updateRequest('${safe(r.id)}','rejected')">رفض الطلب</button>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+async function updateRequest(id, status) {
+  if (!isAdmin) return message("غير مصرح لك بتنفيذ هذا الإجراء.");
+
+  const action = status === "approved" ? "قبول" : "رفض";
+  if (!confirm("هل تريد " + action + " هذا الطلب التجريبي؟")) return;
+
+  const { error } = await db.rpc("admin_update_request", {
+    p_request_id: id,
+    p_new_status: status
+  });
+
+  if (error) return message("تعذر تحديث الطلب: " + error.message);
+
+  message("تم تحديث حالة الطلب التجريبي.");
+  await loadAllRequests();
+  await loadMyRequests();
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    setTimeout(() => loadApp(), 0);
+  } else {
+    currentUser = null;
+    isAdmin = false;
+    document.getElementById("authPanel").classList.remove("hidden");
+    document.getElementById("userPanel").classList.add("hidden");
+  }
 });
 
-client.auth.getSession().then(({data}) => {
-  updateScreen(data.session?.user || null);
-});
+loadApp();
 </script>
 </body>
 </html>
