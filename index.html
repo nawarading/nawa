@@ -35,7 +35,18 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .stat .number{font-size:27px;font-weight:bold;color:#d6b45c;margin-top:9px;overflow-wrap:anywhere}
 .stat .label{font-size:13px;color:#bbb;line-height:1.5}
 .admin-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat .number{font-size:24px}}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
+.plan{background:#0a1018;border:1px solid #66532c;border-radius:13px;padding:17px;text-align:center}
+.plan .amount{font-size:25px;color:#d6b45c;font-weight:bold;margin:8px 0}
+.plan .daily{font-size:22px;font-weight:bold;margin:10px 0}
+.plan button{width:100%;margin:8px 0 0}
+.plan.selected{border:2px solid #d6b45c;background:#19170f}
+.plan-result{background:#171b20;border:1px solid #66532c;border-radius:12px;padding:16px;margin-top:15px;line-height:1.9}
+@media(max-width:520px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat .number{font-size:24px}
+.plans{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -70,9 +81,53 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
     <div class="panel">
       <h2>لوحة المستخدم</h2>
       <p>أهلاً بك: <span id="userEmail" class="gold"></span></p>
-      <div class="muted">الرصيد التجريبي</div>
+      <div class="muted">الرصيد التجريبي الحالي</div>
       <div class="balance">100 USDT</div>
       <div class="notice">هذا رصيد تجريبي للعرض فقط، وليس رصيداً مالياً قابلاً للسحب أو التحويل.</div>
+    </div>
+
+    <div class="panel">
+      <h2>باقات نواة التجريبية</h2>
+      <p class="muted">اختر باقة لمشاهدة تفاصيل المحاكاة.</p>
+      <div class="notice">
+        تنبيه: المبالغ والأرباح اليومية أدناه أمثلة افتراضية للعرض فقط. لا تمثل عائداً مضموناً أو مستحقاً، ولا يتم إيداع أو دفع أو سحب أي أموال حقيقية.
+      </div>
+
+      <div class="plans">
+        <div class="plan" id="plan-100">
+          <h3>الباقة الأولى</h3>
+          <div class="amount">100$</div>
+          <div class="muted">قيمة الباقة الافتراضية</div>
+          <div class="daily">2$ يومياً</div>
+          <button onclick="selectPlan(100,2)">عرض الباقة</button>
+        </div>
+
+        <div class="plan" id="plan-500">
+          <h3>الباقة الثانية</h3>
+          <div class="amount">500$</div>
+          <div class="muted">قيمة الباقة الافتراضية</div>
+          <div class="daily">10$ يومياً</div>
+          <button onclick="selectPlan(500,10)">عرض الباقة</button>
+        </div>
+
+        <div class="plan" id="plan-1000">
+          <h3>الباقة الثالثة</h3>
+          <div class="amount">1,000$</div>
+          <div class="muted">قيمة الباقة الافتراضية</div>
+          <div class="daily">30$ يومياً</div>
+          <button onclick="selectPlan(1000,30)">عرض الباقة</button>
+        </div>
+
+        <div class="plan" id="plan-5000">
+          <h3>الباقة الرابعة</h3>
+          <div class="amount">5,000$</div>
+          <div class="muted">قيمة الباقة الافتراضية</div>
+          <div class="daily">200$ يومياً</div>
+          <button onclick="selectPlan(5000,200)">عرض الباقة</button>
+        </div>
+      </div>
+
+      <div id="planResult" class="plan-result hidden" aria-live="polite"></div>
     </div>
 
     <div class="panel">
@@ -156,6 +211,25 @@ function statusText(status) {
   if (status === "approved") return "مقبول";
   if (status === "rejected") return "مرفوض";
   return status;
+}
+
+/* اختيار باقة للعرض التجريبي فقط */
+function selectPlan(amount, daily) {
+  document.querySelectorAll(".plan").forEach(el => {
+    el.classList.remove("selected");
+  });
+
+  const selected = document.getElementById("plan-" + amount);
+  if (selected) selected.classList.add("selected");
+
+  const result = document.getElementById("planResult");
+  result.classList.remove("hidden");
+  result.innerHTML = `
+    <h3>تفاصيل الباقة التجريبية</h3>
+    قيمة الباقة الافتراضية: <b class="gold">${amount.toLocaleString("en-US")}$</b><br>
+    الرقم اليومي الافتراضي: <b class="gold">${daily}$</b><br>
+    <p class="muted">هذا عرض محاكاة فقط. لم يتم الاشتراك أو إيداع أي مبلغ، ولا تنشأ عنه أرباح أو حقوق مالية.</p>
+  `;
 }
 
 async function signUp() {
@@ -314,7 +388,6 @@ async function loadMyRequests() {
   `).join("");
 }
 
-/* عرض المستخدمين مع عدد طلبات كل مستخدم */
 async function loadUsers() {
   const box = document.getElementById("usersList");
   box.textContent = "جارٍ تحميل المستخدمين والطلبات...";
