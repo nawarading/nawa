@@ -7,46 +7,73 @@
 <title>NAWA | نواة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--gold:#d6b45c;--gold2:#f0d58a;--bg:#080b10;--panel:#111821;--line:#303946;--muted:#a6aab2}
 *{box-sizing:border-box}
-body{margin:0;background:#080b10;color:#f4f4f4;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;border-bottom:1px solid #b89545}
-.logo{font-size:32px;font-weight:bold;color:#d6b45c}
-.sub{color:#aaa;margin-top:6px}
-main{max-width:950px;margin:25px auto;padding:15px}
-.panel{background:#111720;border:1px solid #333b46;border-radius:14px;padding:20px;margin-bottom:18px}
-h2,h3{color:#d6b45c}
-input{width:100%;padding:13px;margin:8px 0;background:#080d14;color:white;border:1px solid #444;border-radius:8px}
-button{padding:12px 17px;margin:5px 3px;border:0;border-radius:8px;background:#c6a34e;color:#111;font-weight:bold;cursor:pointer}
-button.secondary{background:#303946;color:white}
-button.danger{background:#7b3030;color:white}
-button:disabled{opacity:.5}
+body{margin:0;background:radial-gradient(ellipse at top,#18202a 0%,#080b10 55%);color:#f4f4f4;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:30px 15px 24px;text-align:center;border-bottom:1px solid #594a2c;background:#0b1018}
+.logo{font-size:36px;font-weight:bold;color:var(--gold);letter-spacing:1px}
+.sub{color:var(--muted);margin-top:8px;font-size:14px}
+main{max-width:950px;margin:28px auto;padding:0 15px}
+.panel{background:linear-gradient(145deg,#151e29,#0e141c);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 10px 30px #0005}
+h2,h3{color:var(--gold);margin-top:0}
+h2{font-size:22px}
+p{line-height:1.8}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.gold{color:var(--gold)}
+input{width:100%;padding:14px;margin:8px 0;background:#090e15;color:white;border:1px solid #3b4654;border-radius:10px;font-size:15px}
+input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+input[type=file]{font-size:13px}
+button{padding:13px 19px;margin:5px 3px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2),#b38c39);color:#17130a;font-weight:bold;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(1.08)}
+button.secondary{background:#303b49;color:white}
+button.danger{background:#813b3b;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
-.muted{color:#aaa;font-size:13px;line-height:1.7}
-.gold{color:#d6b45c}
-#message{padding:10px;color:#e7c76d;line-height:1.7}
-.notice{padding:13px;background:#292315;border-radius:8px;color:#e8d59c;line-height:1.8}
-.okx-box{border:1px solid #66532c;background:#0b1119;border-radius:12px;padding:16px;margin-top:12px}
-.address{direction:ltr;text-align:center;overflow-wrap:anywhere;font-size:16px;color:#e2bd60;padding:12px;background:#080d14;border-radius:8px}
-.item{padding:13px;border-bottom:1px solid #333;line-height:1.8;overflow-wrap:anywhere}
-.status{color:#d6b45c}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:10px;border-bottom:1px solid #333;text-align:right}
+#message{padding:10px;color:var(--gold2);line-height:1.8}
+.notice{padding:15px;background:#292315;border:1px solid #66532c;border-radius:12px;color:#ead9a8;line-height:1.9;font-size:14px}
+.okx-box{border:1px solid #66532c;background:#090f17;border-radius:14px;padding:17px;margin-top:15px}
+.address{direction:ltr;text-align:center;overflow-wrap:anywhere;font-size:16px;color:var(--gold2);padding:15px;background:#060a10;border:1px dashed #806b3c;border-radius:10px}
+.plans{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+.plan{display:block;border:1px solid #3b4654;border-radius:13px;padding:18px;text-align:center;background:#090f17;cursor:pointer;transition:.2s}
+.plan input{width:auto;margin:0 5px 0 0;accent-color:var(--gold)}
+.plan strong{display:block;color:var(--gold2);font-size:23px;margin-top:12px}
+.plan:has(input:checked){border:2px solid var(--gold);background:#292315;box-shadow:0 0 18px #d6b45c22}
+.success{padding:17px;background:#10291d;border:1px solid #287447;color:#b4edc6;border-radius:12px;line-height:2;margin:15px 0}
+.item{padding:16px 5px;border-bottom:1px solid #303946;line-height:2;overflow-wrap:anywhere}
+.status{color:var(--gold2);font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .table-wrap{overflow-x:auto}
-@media(max-width:520px){.actions button{flex:1}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:12px;border-bottom:1px solid #333;text-align:right}
+th{color:var(--gold)}
+a{color:var(--gold2)}
+.section-label{color:var(--muted);font-size:12px;letter-spacing:1px;margin-bottom:10px}
+.footer{text-align:center;color:#747b85;font-size:12px;padding:20px}
+@media(max-width:520px){
+ main{margin:17px auto}
+ .panel{padding:17px}
+ .logo{font-size:30px}
+ .plans{grid-template-columns:1fr 1fr;gap:8px}
+ .plan{padding:13px 7px}
+ .plan strong{font-size:19px}
+ .actions button{flex:1}
+}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">NAWA | نواة</div>
  <div class="sub">منصة نواة الرقمية</div>
 </header>
+
 <main>
 <div id="message"></div>
 
 <section id="authPanel" class="panel">
+ <div class="section-label">NAWA ACCOUNT</div>
  <h2>مرحباً بك في نواة</h2>
- <p class="muted">سجّل الدخول أو أنشئ حساباً.</p>
+ <p class="muted">سجّل الدخول إلى حسابك أو أنشئ حساباً جديداً.</p>
  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
  <input id="displayName" placeholder="الاسم">
@@ -64,33 +91,65 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right}
 
 <section id="userPanel" class="hidden">
  <div class="panel">
+  <div class="section-label">USER DASHBOARD</div>
   <h2>لوحة المستخدم</h2>
   <p>أهلاً بك: <span id="userEmail" class="gold"></span></p>
  </div>
 
  <div class="panel">
-  <h2>إيداع USDT عبر TRC20</h2>
+  <div class="section-label">DEPOSIT INFORMATION</div>
+  <h2>إيداع USDT</h2>
   <div class="notice">
-   أرسل USDT عبر شبكة TRON (TRC20) فقط. تأكد من الشبكة والعنوان قبل التحويل.
-   بعد التحويل ارفع صورة الإيصال. تتم مراجعة وصول التحويل يدوياً.
+   اختر الباقة المناسبة، ثم أرسل التحويل عبر شبكة TRON (TRC20) فقط.
+   تأكد من صحة عنوان الاستلام والشبكة قبل التحويل.
   </div>
   <div class="okx-box">
-   <p>عنوان الاستلام المخصص لنواة:</p>
+   <p class="gold">عنوان الاستلام المخصص لنواة</p>
    <div class="address" id="receiveAddress">TEwkToFCpLtBrWtBASqifdsBdLcStT92DC</div>
    <button onclick="copyAddress()">نسخ عنوان الاستلام</button>
-   <p class="muted">تحقق من العنوان والشبكة قبل الإرسال. التحويلات الخاطئة قد لا يمكن استرجاعها.</p>
+   <p class="muted">تحقق من العنوان والشبكة قبل التحويل. التحويلات الخاطئة قد لا يمكن استرجاعها.</p>
   </div>
  </div>
 
  <div class="panel" id="depositPanel">
-  <h2>إرسال صورة الإيداع</h2>
+  <div class="section-label">CHOOSE YOUR PLAN</div>
+  <h2>باقات الإيداع</h2>
+  <p class="muted">اختر باقة واحدة قبل إرسال طلبك.</p>
+
+  <div class="plans">
+   <label class="plan">
+    <input type="radio" name="depositPlan" value="100">
+    <strong>100 USDT</strong>
+   </label>
+   <label class="plan">
+    <input type="radio" name="depositPlan" value="500">
+    <strong>500 USDT</strong>
+   </label>
+   <label class="plan">
+    <input type="radio" name="depositPlan" value="1000">
+    <strong>1,000 USDT</strong>
+   </label>
+   <label class="plan">
+    <input type="radio" name="depositPlan" value="5000">
+    <strong>5,000 USDT</strong>
+   </label>
+  </div>
+
+  <div class="section-label">PAYMENT RECEIPT</div>
+  <h3>رفع صورة الإيداع</h3>
   <p class="muted">ارفع صورة واضحة لإيصال التحويل. لا تحتاج إلى كتابة المبلغ أو رقم المعاملة.</p>
   <input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp">
   <p class="muted">الحد الأقصى 5 ميغابايت. الأنواع المقبولة JPG وPNG وWEBP.</p>
-  <button id="submitDeposit" onclick="submitDeposit()">إرسال الصورة للمراجعة</button>
+  <button id="submitDeposit" onclick="submitDeposit()">إرسال الطلب للمراجعة</button>
+
+  <div id="depositSuccess" class="success hidden">
+   <strong>✓ تم الإرسال بنجاح</strong><br>
+   طلبك قيد المراجعة، وسيتم إشعارك بعد مراجعة الإيصال.
+  </div>
  </div>
 
  <div class="panel">
+  <div class="section-label">MY DEPOSITS</div>
   <h3>سجل إيداعاتي</h3>
   <button class="secondary" onclick="loadDeposits()">تحديث السجل</button>
   <div id="myDeposits">جارٍ التحميل...</div>
@@ -98,8 +157,9 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right}
 
  <div id="adminPanel" class="hidden">
   <div class="panel">
-   <h2>طلبات الإيداع للمراجعة</h2>
-   <p class="muted">تحقق من وصول التحويل إلى محفظة نواة على شبكة TRON قبل الموافقة. الموافقة تغيّر حالة الطلب فقط ولا تضيف رصيداً تلقائياً.</p>
+   <div class="section-label">ADMIN CONTROL</div>
+   <h2>إدارة طلبات الإيداع</h2>
+   <p class="muted">تحقق من وصول التحويل فعلياً قبل الموافقة. الموافقة تغيّر حالة الطلب فقط ولا تضيف رصيداً تلقائياً.</p>
    <button class="secondary" onclick="loadAdminDeposits()">تحديث الطلبات</button>
    <div id="adminDeposits">جارٍ التحميل...</div>
   </div>
@@ -115,16 +175,21 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right}
 </section>
 </main>
 
+<div class="footer">NAWA | نواة</div>
+
 <script>
 const SUPABASE_URL="https://xgngetzbgrrjinlikqpf.supabase.co";
 const SUPABASE_KEY="sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
 const SITE_URL="https://nawarading.github.io/nawa/";
 const RECEIVE_ADDRESS="TEwkToFCpLtBrWtBASqifdsBdLcStT92DC";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser=null;
 let isAdmin=false;
 
-function message(t){document.getElementById("message").textContent=t}
+function message(t){
+ document.getElementById("message").textContent=t;
+}
 function safe(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -134,18 +199,22 @@ function statusText(s){
  return ({submitted:"قيد المراجعة",verified:"تمت الموافقة",rejected:"مرفوض"})[s]||s;
 }
 function dateText(v){
- return v ? safe(new Date(v).toLocaleString("ar")) : "—";
+ return v?safe(new Date(v).toLocaleString("ar")):"—";
 }
 
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const name=document.getElementById("displayName").value.trim();
- if(!email||password.length<6)return message("أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
- const {error}=await db.auth.signUp({email,password,options:{data:{name}}});
+ if(!email||password.length<6)
+  return message("أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
+ const {error}=await db.auth.signUp({
+  email,password,options:{data:{name}}
+ });
  if(error)return message(error.message);
  message("تم إنشاء الحساب. افحص بريدك لتأكيد التسجيل.");
 }
+
 async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
@@ -153,6 +222,7 @@ async function signIn(){
  if(error)return message(error.message);
  await loadApp();
 }
+
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
  if(!email)return message("اكتب بريدك الإلكتروني.");
@@ -160,6 +230,7 @@ async function resetPassword(){
  if(error)return message(error.message);
  message("إذا كان البريد مسجلاً ستصلك رسالة الاستعادة.");
 }
+
 async function saveNewPassword(){
  const p=document.getElementById("newPassword").value;
  const c=document.getElementById("confirmPassword").value;
@@ -171,29 +242,36 @@ async function saveNewPassword(){
  document.getElementById("authPanel").classList.remove("hidden");
  message("تم تغيير كلمة المرور.");
 }
+
 async function signOut(){
  await db.auth.signOut();
- currentUser=null;isAdmin=false;
+ currentUser=null;
+ isAdmin=false;
  document.getElementById("authPanel").classList.remove("hidden");
  document.getElementById("userPanel").classList.add("hidden");
  document.getElementById("recoveryPanel").classList.add("hidden");
  message("تم تسجيل الخروج.");
 }
+
 async function loadApp(){
  const {data,error}=await db.auth.getSession();
  if(error)return message("تعذر التحقق من الجلسة.");
  if(!data.session)return;
+
  currentUser=data.session.user;
  document.getElementById("authPanel").classList.add("hidden");
  document.getElementById("recoveryPanel").classList.add("hidden");
  document.getElementById("userPanel").classList.remove("hidden");
  document.getElementById("userEmail").textContent=currentUser.email||"";
+
  const {data:adminResult,error:adminError}=await db.rpc("is_nawa_admin");
  isAdmin=!adminError&&adminResult===true;
  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+
  await loadDeposits();
  if(isAdmin)await Promise.all([loadAdminDeposits(),loadUsers()]);
 }
+
 async function copyAddress(){
  try{
   await navigator.clipboard.writeText(RECEIVE_ADDRESS);
@@ -202,114 +280,213 @@ async function copyAddress(){
   message("تعذر النسخ تلقائياً. اضغط مطولاً على العنوان لنسخه.");
  }
 }
+
 async function submitDeposit(){
  if(!currentUser)return message("سجّل الدخول أولاً.");
+
+ const selected=document.querySelector('input[name="depositPlan"]:checked');
+ if(!selected)return message("اختَر باقة الإيداع أولاً.");
+
+ const planAmount=Number(selected.value);
+ if(![100,500,1000,5000].includes(planAmount))
+  return message("الباقة المختارة غير صحيحة.");
+
  const file=document.getElementById("receiptFile").files[0];
  if(!file)return message("اختَر صورة الإيصال أولاً.");
+
  const allowed=["image/jpeg","image/png","image/webp"];
- if(!allowed.includes(file.type))return message("نوع الصورة غير مدعوم. استخدم JPG أو PNG أو WEBP.");
- if(file.size>5*1024*1024)return message("حجم الصورة أكبر من 5 ميغابايت.");
+ if(!allowed.includes(file.type))
+  return message("نوع الصورة غير مدعوم.");
+
+ if(file.size>5*1024*1024)
+  return message("حجم الصورة أكبر من 5 ميغابايت.");
+
  const btn=document.getElementById("submitDeposit");
+ const success=document.getElementById("depositSuccess");
+ success.classList.add("hidden");
  btn.disabled=true;
  message("جارٍ رفع الصورة وإرسال الطلب...");
+
+ let uploadedPath=null;
+
  try{
-  const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];
+  const ext={
+   "image/jpeg":"jpg",
+   "image/png":"png",
+   "image/webp":"webp"
+  }[file.type];
+
   const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+
   const {data:uploadData,error:uploadError}=await db.storage
-   .from("nawa-receipts").upload(path,file,{contentType:file.type,upsert:false});
+   .from("nawa-receipts")
+   .upload(path,file,{contentType:file.type,upsert:false});
+
   if(uploadError)throw uploadError;
+  uploadedPath=uploadData.path;
+
   const {error:insertError}=await db.from("deposit_requests").insert({
-   user_id:currentUser.id,status:"submitted",network:"TRC20",
-   receipt_path:uploadData.path
+   user_id:currentUser.id,
+   plan_amount:planAmount,
+   status:"submitted",
+   network:"TRC20",
+   receipt_path:uploadedPath
   });
+
   if(insertError)throw insertError;
+
   document.getElementById("receiptFile").value="";
-  message("وصل طلبك بنجاح، وهو الآن قيد المراجعة.");
+  document.querySelectorAll('input[name="depositPlan"]').forEach(x=>x.checked=false);
+
+  message("");
+  success.classList.remove("hidden");
+
   await loadDeposits();
   if(isAdmin)await loadAdminDeposits();
+
  }catch(e){
   message(e.message||"تعذر إرسال الطلب. حاول مرة أخرى.");
+  if(uploadedPath){
+   await db.storage.from("nawa-receipts").remove([uploadedPath]);
+  }
  }finally{
   btn.disabled=false;
  }
 }
+
 async function loadDeposits(){
  if(!currentUser)return;
  const box=document.getElementById("myDeposits");
  box.textContent="جارٍ تحميل السجل...";
+
  const {data,error}=await db.from("deposit_requests")
-  .select("id,status,network,created_at,verified_at")
+  .select("id,plan_amount,status,network,created_at,verified_at")
   .eq("user_id",currentUser.id)
   .order("created_at",{ascending:false});
- if(error){box.textContent="تعذر تحميل سجل الطلبات.";return;}
- if(!data||!data.length){box.textContent="لا توجد طلبات إيداع مسجلة.";return;}
+
+ if(error){
+  box.textContent="تعذر تحميل سجل الطلبات.";
+  return;
+ }
+ if(!data||!data.length){
+  box.textContent="لا توجد طلبات إيداع مسجلة.";
+  return;
+ }
+
  box.innerHTML=data.map(r=>`
   <div class="item">
+   الباقة: ${safe(Number(r.plan_amount).toLocaleString("en"))} USDT<br>
    الشبكة: ${safe(r.network)}<br>
    الحالة: <span class="status">${safe(statusText(r.status))}</span><br>
    تاريخ الإرسال: ${dateText(r.created_at)}<br>
    تاريخ المراجعة: ${r.verified_at?dateText(r.verified_at):"لم تتم المراجعة بعد"}
-  </div>`).join("");
+  </div>
+ `).join("");
 }
+
 async function reviewDeposit(id,status){
  const action=status==="verified"?"الموافقة":"الرفض";
  if(!confirm("تأكيد "+action+" على طلب الإيداع؟"))return;
+
  const {data,error}=await db.rpc("admin_review_deposit",{
   p_request_id:id,p_new_status:status
  });
+
  if(error)return message("تعذر تحديث الطلب: "+error.message);
  if(data!==true)return message("لم يتغير الطلب؛ ربما تمت مراجعته مسبقاً.");
+
  message("تم "+action+" على الطلب. هذا لا يضيف رصيداً تلقائياً.");
  await loadAdminDeposits();
 }
+
 async function loadAdminDeposits(){
  if(!isAdmin)return;
  const box=document.getElementById("adminDeposits");
  box.textContent="جارٍ تحميل الطلبات...";
+
  const {data,error}=await db.from("deposit_requests")
-  .select("id,user_id,status,network,receipt_path,created_at,verified_at")
+  .select("id,user_id,plan_amount,status,network,receipt_path,created_at,verified_at")
   .order("created_at",{ascending:false});
- if(error){box.textContent="تعذر تحميل طلبات الإيداع.";return;}
- if(!data||!data.length){box.textContent="لا توجد طلبات إيداع.";return;}
+
+ if(error){
+  box.textContent="تعذر تحميل طلبات الإيداع.";
+  return;
+ }
+ if(!data||!data.length){
+  box.textContent="لا توجد طلبات إيداع.";
+  return;
+ }
+
  const rows=[];
+
  for(const r of data){
   let imageHtml='<p class="muted">لا يوجد مسار إيصال لهذا الطلب.</p>';
+
   if(r.receipt_path){
    const {data:signed,error:signedError}=await db.storage
     .from("nawa-receipts").createSignedUrl(r.receipt_path,300);
+
    if(!signedError&&signed?.signedUrl){
     imageHtml=`<a href="${safe(signed.signedUrl)}" target="_blank" rel="noopener">فتح صورة الإيصال</a>`;
-   }else imageHtml='<p class="muted">تعذر فتح صورة الإيصال.</p>';
+   }else{
+    imageHtml='<p class="muted">تعذر فتح صورة الإيصال.</p>';
+   }
   }
+
   const buttons=r.status==="submitted"?`
    <div class="actions">
     <button onclick="reviewDeposit('${safe(r.id)}','verified')">موافقة</button>
     <button class="danger" onclick="reviewDeposit('${safe(r.id)}','rejected')">رفض</button>
    </div>`:"";
-  rows.push(`<div class="item">
-   <b>صاحب الطلب:</b> <span dir="ltr">${safe(r.user_id)}</span><br>
-   <b>الشبكة:</b> ${safe(r.network)}<br>
-   <b>الحالة:</b> <span class="status">${safe(statusText(r.status))}</span><br>
-   <b>تاريخ الطلب:</b> ${dateText(r.created_at)}<br>
-   ${imageHtml}${buttons}
-  </div>`);
+
+  rows.push(`
+   <div class="item">
+    <b>صاحب الطلب:</b> <span dir="ltr">${safe(r.user_id)}</span><br>
+    <b>الباقة:</b> ${safe(Number(r.plan_amount).toLocaleString("en"))} USDT<br>
+    <b>الشبكة:</b> ${safe(r.network)}<br>
+    <b>الحالة:</b> <span class="status">${safe(statusText(r.status))}</span><br>
+    <b>تاريخ الطلب:</b> ${dateText(r.created_at)}<br>
+    ${imageHtml}${buttons}
+   </div>
+  `);
  }
  box.innerHTML=rows.join("");
 }
+
 async function loadUsers(){
  if(!isAdmin)return;
  const box=document.getElementById("usersList");
  box.textContent="جارٍ تحميل المستخدمين...";
+
  const {data,error}=await db.from("profiles")
   .select("user_id,email,display_name,created_at")
   .order("created_at",{ascending:false});
- if(error){box.textContent="تعذر تحميل المستخدمين.";return;}
- if(!data||!data.length){box.textContent="لا يوجد مستخدمون.";return;}
- box.innerHTML=`<div class="table-wrap"><table>
- <tr><th>البريد الإلكتروني</th><th>الاسم</th><th>تاريخ التسجيل</th></tr>
- ${data.map(u=>`<tr><td>${safe(u.email||"—")}</td><td>${safe(u.display_name||"—")}</td><td>${dateText(u.created_at)}</td></tr>`).join("")}
- </table></div>`;
+
+ if(error){
+  box.textContent="تعذر تحميل المستخدمين.";
+  return;
+ }
+ if(!data||!data.length){
+  box.textContent="لا يوجد مستخدمون.";
+  return;
+ }
+
+ box.innerHTML=`
+  <div class="table-wrap">
+   <table>
+    <tr><th>البريد الإلكتروني</th><th>الاسم</th><th>تاريخ التسجيل</th></tr>
+    ${data.map(u=>`
+     <tr>
+      <td>${safe(u.email||"—")}</td>
+      <td>${safe(u.display_name||"—")}</td>
+      <td>${dateText(u.created_at)}</td>
+     </tr>
+    `).join("")}
+   </table>
+  </div>
+ `;
 }
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"){
   document.getElementById("authPanel").classList.add("hidden");
@@ -318,14 +495,18 @@ db.auth.onAuthStateChange((event,session)=>{
   message("أدخل كلمة المرور الجديدة.");
   return;
  }
- if(session)setTimeout(()=>loadApp(),0);
- else{
-  currentUser=null;isAdmin=false;
+
+ if(session){
+  setTimeout(()=>loadApp(),0);
+ }else{
+  currentUser=null;
+  isAdmin=false;
   document.getElementById("authPanel").classList.remove("hidden");
   document.getElementById("userPanel").classList.add("hidden");
   document.getElementById("recoveryPanel").classList.add("hidden");
  }
 });
+
 loadApp();
 </script>
 </body>
