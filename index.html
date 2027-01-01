@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -29,7 +28,7 @@ button.secondary{background:#303b49;color:white}
 button.danger{background:#813b3b;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
-#message{padding:10px;color:var(--gold2);line-height:1.8}
+#message{padding:10px;color:var(--gold2);line-height:1.8;overflow-wrap:anywhere}
 .notice{padding:15px;background:#292315;border:1px solid #66532c;border-radius:12px;color:#ead9a8;line-height:1.9;font-size:14px}
 .okx-box{border:1px solid #66532c;background:#090f17;border-radius:14px;padding:17px;margin-top:15px}
 .address{direction:ltr;text-align:center;overflow-wrap:anywhere;font-size:16px;color:var(--gold2);padding:15px;background:#060a10;border:1px dashed #806b3c;border-radius:10px}
@@ -37,6 +36,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .plan{display:block;border:1px solid #3b4654;border-radius:13px;padding:18px;text-align:center;background:#090f17;cursor:pointer;transition:.2s}
 .plan input{width:auto;margin:0 5px 0 0;accent-color:var(--gold)}
 .plan strong{display:block;color:var(--gold2);font-size:23px;margin-top:12px}
+.plan small{display:block;color:var(--muted);margin-top:8px;line-height:1.6}
 .plan:has(input:checked){border:2px solid var(--gold);background:#292315;box-shadow:0 0 18px #d6b45c22}
 .success{padding:17px;background:#10291d;border:1px solid #287447;color:#b4edc6;border-radius:12px;line-height:2;margin:15px 0}
 .item{padding:16px 5px;border-bottom:1px solid #303946;line-height:2;overflow-wrap:anywhere}
@@ -49,6 +49,7 @@ th{color:var(--gold)}
 a{color:var(--gold2)}
 .section-label{color:var(--muted);font-size:12px;letter-spacing:1px;margin-bottom:10px}
 .footer{text-align:center;color:#747b85;font-size:12px;padding:20px}
+.balance{font-size:30px;color:var(--gold2);font-weight:bold;direction:ltr;text-align:right;margin:12px 0}
 @media(max-width:520px){
  main{margin:17px auto}
  .panel{padding:17px}
@@ -90,6 +91,7 @@ a{color:var(--gold2)}
 </section>
 
 <section id="userPanel" class="hidden">
+
  <div class="panel">
   <div class="section-label">USER DASHBOARD</div>
   <h2>لوحة المستخدم</h2>
@@ -97,17 +99,27 @@ a{color:var(--gold2)}
  </div>
 
  <div class="panel">
+  <div class="section-label">MY WALLET</div>
+  <h2>رصيد محفظتي</h2>
+  <div class="balance"><span id="walletBalance">0.000000</span> USDT</div>
+  <p class="muted">الرصيد محسوب من الحركات المسجلة في سجل المحفظة.</p>
+  <button class="secondary" onclick="loadWallet()">تحديث الرصيد</button>
+  <h3>سجل حركات المحفظة</h3>
+  <div id="walletHistory">جارٍ التحميل...</div>
+ </div>
+
+ <div class="panel">
   <div class="section-label">DEPOSIT INFORMATION</div>
   <h2>إيداع USDT</h2>
   <div class="notice">
    اختر الباقة المناسبة، ثم أرسل التحويل عبر شبكة TRON (TRC20) فقط.
-   تأكد من صحة عنوان الاستلام والشبكة قبل التحويل.
+   تحقق من عنوان الاستلام والشبكة قبل التحويل.
   </div>
   <div class="okx-box">
    <p class="gold">عنوان الاستلام المخصص لنواة</p>
    <div class="address" id="receiveAddress">TEwkToFCpLtBrWtBASqifdsBdLcStT92DC</div>
    <button onclick="copyAddress()">نسخ عنوان الاستلام</button>
-   <p class="muted">تحقق من العنوان والشبكة قبل التحويل. التحويلات الخاطئة قد لا يمكن استرجاعها.</p>
+   <p class="muted">تأكد من العنوان والشبكة قبل التحويل. التحويلات الخاطئة قد لا يمكن استرجاعها.</p>
   </div>
  </div>
 
@@ -120,18 +132,22 @@ a{color:var(--gold2)}
    <label class="plan">
     <input type="radio" name="depositPlan" value="100">
     <strong>100 USDT</strong>
+    <small>المبلغ اليومي المستهدف: 3 USDT</small>
    </label>
    <label class="plan">
     <input type="radio" name="depositPlan" value="500">
     <strong>500 USDT</strong>
+    <small>المبلغ اليومي المستهدف: 20 USDT</small>
    </label>
    <label class="plan">
     <input type="radio" name="depositPlan" value="1000">
     <strong>1,000 USDT</strong>
+    <small>المبلغ اليومي المستهدف: 50 USDT</small>
    </label>
    <label class="plan">
     <input type="radio" name="depositPlan" value="5000">
     <strong>5,000 USDT</strong>
+    <small>المبلغ اليومي المستهدف: 250 USDT</small>
    </label>
   </div>
 
@@ -144,7 +160,7 @@ a{color:var(--gold2)}
 
   <div id="depositSuccess" class="success hidden">
    <strong>✓ تم الإرسال بنجاح</strong><br>
-   طلبك قيد المراجعة، وسيتم إشعارك بعد مراجعة الإيصال.
+   طلبك قيد المراجعة.
   </div>
  </div>
 
@@ -155,18 +171,52 @@ a{color:var(--gold2)}
   <div id="myDeposits">جارٍ التحميل...</div>
  </div>
 
+ <div class="panel">
+  <div class="section-label">DAILY EARNINGS</div>
+  <h2>جني الأرباح اليومية</h2>
+  <div class="notice">
+   يمكنك إرسال طلب بعد مرور 24 ساعة على آخر طلب تمت الموافقة عليه.
+   اكتب عنوان محفظتك لاستلام USDT. الطلب يحتاج مراجعة المدير.
+   المبالغ المعروضة مستهدفة وليست أرباحاً مضمونة، ويعتمد الصرف على الأرباح الفعلية المتاحة.
+  </div>
+  <p class="muted">المبلغ اليومي المستهدف حسب الباقة المعتمدة:</p>
+  <p class="gold">100 USDT ← 3 USDT</p>
+  <p class="gold">500 USDT ← 20 USDT</p>
+  <p class="gold">1,000 USDT ← 50 USDT</p>
+  <p class="gold">5,000 USDT ← 250 USDT</p>
+  <input id="earningsWallet" type="text" placeholder="عنوان محفظتك لاستلام USDT" dir="ltr">
+  <button id="claimButton" onclick="submitEarningsClaim()">جني الأرباح اليومية</button>
+  <div id="claimSuccess" class="success hidden">
+   تم إرسال طلبك إلى الإدارة، وهو الآن قيد المراجعة.
+  </div>
+  <h3>سجل طلبات جني الأرباح</h3>
+  <button class="secondary" onclick="loadMyClaims()">تحديث الطلبات</button>
+  <div id="myClaims">جارٍ التحميل...</div>
+ </div>
+
  <div id="adminPanel" class="hidden">
+
   <div class="panel">
    <div class="section-label">ADMIN CONTROL</div>
    <h2>إدارة طلبات الإيداع</h2>
-   <p class="muted">تحقق من وصول التحويل فعلياً قبل الموافقة. الموافقة تغيّر حالة الطلب فقط ولا تضيف رصيداً تلقائياً.</p>
+   <p class="muted">تحقق من وصول USDT فعلياً إلى حساب الاستلام قبل الموافقة. الموافقة تضيف مبلغ الباقة إلى رصيد المستخدم مرة واحدة فقط.</p>
    <button class="secondary" onclick="loadAdminDeposits()">تحديث الطلبات</button>
    <div id="adminDeposits">جارٍ التحميل...</div>
   </div>
+
+  <div class="panel">
+   <div class="section-label">DAILY CLAIMS CONTROL</div>
+   <h2>طلبات جني الأرباح</h2>
+   <p class="muted">تحقق من توفر الأرباح الفعلية، وأرسل USDT إلى عنوان المستخدم أولاً، ثم أدخل TXID واعتمد الطلب.</p>
+   <button class="secondary" onclick="loadAdminClaims()">تحديث الطلبات</button>
+   <div id="adminClaims">جارٍ التحميل...</div>
+  </div>
+
   <div class="panel">
    <h3>المستخدمون</h3>
    <div id="usersList">جارٍ التحميل...</div>
   </div>
+
  </div>
 
  <div class="panel">
@@ -190,27 +240,56 @@ let isAdmin=false;
 function message(t){
  document.getElementById("message").textContent=t;
 }
+
 function safe(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function statusText(s){
- return ({submitted:"قيد المراجعة",verified:"تمت الموافقة",rejected:"مرفوض"})[s]||s;
+ return ({
+  submitted:"قيد المراجعة",
+  verified:"تمت الموافقة",
+  approved:"تمت الموافقة",
+  rejected:"مرفوض"
+ })[s]||s;
 }
+
+function movementText(s){
+ return ({
+  deposit:"إيداع",
+  profit:"أرباح مسجلة",
+  withdrawal:"سحب أو صرف",
+  loss:"خسارة"
+ })[s]||s;
+}
+
 function dateText(v){
  return v?safe(new Date(v).toLocaleString("ar")):"—";
+}
+
+function money(v){
+ return Number(v||0).toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:6
+ });
 }
 
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const name=document.getElementById("displayName").value.trim();
+
  if(!email||password.length<6)
   return message("أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
+
  const {error}=await db.auth.signUp({
-  email,password,options:{data:{name}}
+  email,
+  password,
+  options:{data:{name}}
  });
+
  if(error)return message(error.message);
  message("تم إنشاء الحساب. افحص بريدك لتأكيد التسجيل.");
 }
@@ -218,15 +297,21 @@ async function signUp(){
 async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
+
  const {error}=await db.auth.signInWithPassword({email,password});
  if(error)return message(error.message);
+
  await loadApp();
 }
 
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
  if(!email)return message("اكتب بريدك الإلكتروني.");
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});
+
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:SITE_URL
+ });
+
  if(error)return message(error.message);
  message("إذا كان البريد مسجلاً ستصلك رسالة الاستعادة.");
 }
@@ -234,10 +319,13 @@ async function resetPassword(){
 async function saveNewPassword(){
  const p=document.getElementById("newPassword").value;
  const c=document.getElementById("confirmPassword").value;
+
  if(p.length<6)return message("كلمة المرور قصيرة.");
  if(p!==c)return message("كلمتا المرور غير متطابقتين.");
+
  const {error}=await db.auth.updateUser({password:p});
  if(error)return message(error.message);
+
  document.getElementById("recoveryPanel").classList.add("hidden");
  document.getElementById("authPanel").classList.remove("hidden");
  message("تم تغيير كلمة المرور.");
@@ -245,20 +333,25 @@ async function saveNewPassword(){
 
 async function signOut(){
  await db.auth.signOut();
+
  currentUser=null;
  isAdmin=false;
+
  document.getElementById("authPanel").classList.remove("hidden");
  document.getElementById("userPanel").classList.add("hidden");
  document.getElementById("recoveryPanel").classList.add("hidden");
+
  message("تم تسجيل الخروج.");
 }
 
 async function loadApp(){
  const {data,error}=await db.auth.getSession();
+
  if(error)return message("تعذر التحقق من الجلسة.");
  if(!data.session)return;
 
  currentUser=data.session.user;
+
  document.getElementById("authPanel").classList.add("hidden");
  document.getElementById("recoveryPanel").classList.add("hidden");
  document.getElementById("userPanel").classList.remove("hidden");
@@ -266,10 +359,22 @@ async function loadApp(){
 
  const {data:adminResult,error:adminError}=await db.rpc("is_nawa_admin");
  isAdmin=!adminError&&adminResult===true;
+
  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
 
- await loadDeposits();
- if(isAdmin)await Promise.all([loadAdminDeposits(),loadUsers()]);
+ await Promise.all([
+  loadDeposits(),
+  loadWallet(),
+  loadMyClaims()
+ ]);
+
+ if(isAdmin){
+  await Promise.all([
+   loadAdminDeposits(),
+   loadAdminClaims(),
+   loadUsers()
+  ]);
+ }
 }
 
 async function copyAddress(){
@@ -288,6 +393,7 @@ async function submitDeposit(){
  if(!selected)return message("اختَر باقة الإيداع أولاً.");
 
  const planAmount=Number(selected.value);
+
  if(![100,500,1000,5000].includes(planAmount))
   return message("الباقة المختارة غير صحيحة.");
 
@@ -295,6 +401,7 @@ async function submitDeposit(){
  if(!file)return message("اختَر صورة الإيصال أولاً.");
 
  const allowed=["image/jpeg","image/png","image/webp"];
+
  if(!allowed.includes(file.type))
   return message("نوع الصورة غير مدعوم.");
 
@@ -303,6 +410,7 @@ async function submitDeposit(){
 
  const btn=document.getElementById("submitDeposit");
  const success=document.getElementById("depositSuccess");
+
  success.classList.add("hidden");
  btn.disabled=true;
  message("جارٍ رفع الصورة وإرسال الطلب...");
@@ -320,9 +428,13 @@ async function submitDeposit(){
 
   const {data:uploadData,error:uploadError}=await db.storage
    .from("nawa-receipts")
-   .upload(path,file,{contentType:file.type,upsert:false});
+   .upload(path,file,{
+    contentType:file.type,
+    upsert:false
+   });
 
   if(uploadError)throw uploadError;
+
   uploadedPath=uploadData.path;
 
   const {error:insertError}=await db.from("deposit_requests").insert({
@@ -342,10 +454,12 @@ async function submitDeposit(){
   success.classList.remove("hidden");
 
   await loadDeposits();
+
   if(isAdmin)await loadAdminDeposits();
 
  }catch(e){
   message(e.message||"تعذر إرسال الطلب. حاول مرة أخرى.");
+
   if(uploadedPath){
    await db.storage.from("nawa-receipts").remove([uploadedPath]);
   }
@@ -356,6 +470,7 @@ async function submitDeposit(){
 
 async function loadDeposits(){
  if(!currentUser)return;
+
  const box=document.getElementById("myDeposits");
  box.textContent="جارٍ تحميل السجل...";
 
@@ -368,6 +483,7 @@ async function loadDeposits(){
   box.textContent="تعذر تحميل سجل الطلبات.";
   return;
  }
+
  if(!data||!data.length){
   box.textContent="لا توجد طلبات إيداع مسجلة.";
   return;
@@ -375,7 +491,7 @@ async function loadDeposits(){
 
  box.innerHTML=data.map(r=>`
   <div class="item">
-   الباقة: ${safe(Number(r.plan_amount).toLocaleString("en"))} USDT<br>
+   الباقة: ${safe(money(r.plan_amount))} USDT<br>
    الشبكة: ${safe(r.network)}<br>
    الحالة: <span class="status">${safe(statusText(r.status))}</span><br>
    تاريخ الإرسال: ${dateText(r.created_at)}<br>
@@ -384,23 +500,79 @@ async function loadDeposits(){
  `).join("");
 }
 
+async function loadWallet(){
+ if(!currentUser)return;
+
+ const box=document.getElementById("walletHistory");
+ box.textContent="جارٍ تحميل الحركات...";
+
+ const {data,error}=await db.from("wallet_ledger")
+  .select("id,movement_type,amount,description,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="تعذر تحميل سجل المحفظة. تأكد من تنفيذ SQL.";
+  return;
+ }
+
+ let balance=0;
+
+ for(const r of (data||[])){
+  const amount=Number(r.amount||0);
+
+  if(["deposit","profit"].includes(r.movement_type)){
+   balance+=amount;
+  }else{
+   balance-=amount;
+  }
+ }
+
+ document.getElementById("walletBalance").textContent=money(balance);
+
+ if(!data||!data.length){
+  box.textContent="لا توجد حركات مسجلة حتى الآن.";
+  return;
+ }
+
+ box.innerHTML=data.map(r=>`
+  <div class="item">
+   <b>${safe(movementText(r.movement_type))}</b><br>
+   المبلغ: ${safe(money(r.amount))} USDT<br>
+   الوصف: ${safe(r.description||"—")}<br>
+   التاريخ: ${dateText(r.created_at)}
+  </div>
+ `).join("");
+}
+
 async function reviewDeposit(id,status){
  const action=status==="verified"?"الموافقة":"الرفض";
+
  if(!confirm("تأكيد "+action+" على طلب الإيداع؟"))return;
 
  const {data,error}=await db.rpc("admin_review_deposit",{
-  p_request_id:id,p_new_status:status
+  p_request_id:id,
+  p_new_status:status
  });
 
  if(error)return message("تعذر تحديث الطلب: "+error.message);
- if(data!==true)return message("لم يتغير الطلب؛ ربما تمت مراجعته مسبقاً.");
 
- message("تم "+action+" على الطلب. هذا لا يضيف رصيداً تلقائياً.");
+ if(data!==true)
+  return message("لم يتغير الطلب؛ ربما تمت مراجعته مسبقاً.");
+
+ message(
+  status==="verified"
+   ?"تمت الموافقة وإضافة مبلغ الباقة إلى رصيد المستخدم مرة واحدة."
+   :"تم رفض طلب الإيداع."
+ );
+
  await loadAdminDeposits();
+ await loadWallet();
 }
 
 async function loadAdminDeposits(){
  if(!isAdmin)return;
+
  const box=document.getElementById("adminDeposits");
  box.textContent="جارٍ تحميل الطلبات...";
 
@@ -412,6 +584,7 @@ async function loadAdminDeposits(){
   box.textContent="تعذر تحميل طلبات الإيداع.";
   return;
  }
+
  if(!data||!data.length){
   box.textContent="لا توجد طلبات إيداع.";
   return;
@@ -424,7 +597,8 @@ async function loadAdminDeposits(){
 
   if(r.receipt_path){
    const {data:signed,error:signedError}=await db.storage
-    .from("nawa-receipts").createSignedUrl(r.receipt_path,300);
+    .from("nawa-receipts")
+    .createSignedUrl(r.receipt_path,300);
 
    if(!signedError&&signed?.signedUrl){
     imageHtml=`<a href="${safe(signed.signedUrl)}" target="_blank" rel="noopener">فتح صورة الإيصال</a>`;
@@ -435,26 +609,188 @@ async function loadAdminDeposits(){
 
   const buttons=r.status==="submitted"?`
    <div class="actions">
-    <button onclick="reviewDeposit('${safe(r.id)}','verified')">موافقة</button>
+    <button onclick="reviewDeposit('${safe(r.id)}','verified')">موافقة وإضافة الرصيد</button>
     <button class="danger" onclick="reviewDeposit('${safe(r.id)}','rejected')">رفض</button>
    </div>`:"";
 
   rows.push(`
    <div class="item">
     <b>صاحب الطلب:</b> <span dir="ltr">${safe(r.user_id)}</span><br>
-    <b>الباقة:</b> ${safe(Number(r.plan_amount).toLocaleString("en"))} USDT<br>
+    <b>الباقة:</b> ${safe(money(r.plan_amount))} USDT<br>
     <b>الشبكة:</b> ${safe(r.network)}<br>
     <b>الحالة:</b> <span class="status">${safe(statusText(r.status))}</span><br>
     <b>تاريخ الطلب:</b> ${dateText(r.created_at)}<br>
-    ${imageHtml}${buttons}
+    ${imageHtml}
+    ${buttons}
    </div>
   `);
  }
+
  box.innerHTML=rows.join("");
+}
+
+async function submitEarningsClaim(){
+ if(!currentUser)return message("سجّل الدخول أولاً.");
+
+ const wallet=document.getElementById("earningsWallet").value.trim();
+
+ if(!wallet)return message("اكتب عنوان محفظتك أولاً.");
+
+ const btn=document.getElementById("claimButton");
+ const success=document.getElementById("claimSuccess");
+
+ btn.disabled=true;
+ success.classList.add("hidden");
+ message("جارٍ إرسال طلب جني الأرباح...");
+
+ try{
+  const {data,error}=await db.rpc("create_daily_earnings_claim",{
+   p_wallet_address:wallet
+  });
+
+  if(error)throw error;
+
+  if(!data)throw new Error("لم يتم إنشاء الطلب.");
+
+  success.classList.remove("hidden");
+  document.getElementById("earningsWallet").value="";
+  message("تم إرسال طلب جني الأرباح إلى الإدارة.");
+
+  await loadMyClaims();
+
+  if(isAdmin)await loadAdminClaims();
+
+ }catch(e){
+  message(e.message||"تعذر إرسال الطلب.");
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function loadMyClaims(){
+ if(!currentUser)return;
+
+ const box=document.getElementById("myClaims");
+ box.textContent="جارٍ تحميل الطلبات...";
+
+ const {data,error}=await db.from("daily_earnings_claims")
+  .select("id,amount,wallet_address,status,txid,created_at,reviewed_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="تعذر تحميل طلبات جني الأرباح.";
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="لا توجد طلبات جني أرباح حتى الآن.";
+  return;
+ }
+
+ box.innerHTML=data.map(r=>`
+  <div class="item">
+   المبلغ المطلوب: ${safe(money(r.amount))} USDT<br>
+   عنوان الاستلام: <span dir="ltr">${safe(r.wallet_address)}</span><br>
+   الحالة: <span class="status">${safe(statusText(r.status))}</span><br>
+   تاريخ الطلب: ${dateText(r.created_at)}<br>
+   ${r.txid?`رقم المعاملة: <span dir="ltr">${safe(r.txid)}</span><br>`:""}
+   ${r.reviewed_at?`تاريخ المراجعة: ${dateText(r.reviewed_at)}`:""}
+  </div>
+ `).join("");
+}
+
+async function loadAdminClaims(){
+ if(!isAdmin)return;
+
+ const box=document.getElementById("adminClaims");
+ box.textContent="جارٍ تحميل طلبات جني الأرباح...";
+
+ const {data,error}=await db.from("daily_earnings_claims")
+  .select("id,user_id,deposit_request_id,amount,wallet_address,status,txid,created_at,reviewed_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="تعذر تحميل طلبات جني الأرباح.";
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="لا توجد طلبات جني أرباح.";
+  return;
+ }
+
+ box.innerHTML=data.map(r=>{
+  const buttons=r.status==="submitted"?`
+   <div class="actions">
+    <button onclick="approveDailyClaim('${safe(r.id)}')">اعتماد بعد الإرسال</button>
+    <button class="danger" onclick="rejectDailyClaim('${safe(r.id)}')">رفض الطلب</button>
+   </div>`:"";
+
+  return `
+   <div class="item">
+    <b>صاحب الطلب:</b> <span dir="ltr">${safe(r.user_id)}</span><br>
+    <b>المبلغ:</b> ${safe(money(r.amount))} USDT<br>
+    <b>عنوان المحفظة:</b> <span dir="ltr">${safe(r.wallet_address)}</span><br>
+    <b>حالة الطلب:</b> <span class="status">${safe(statusText(r.status))}</span><br>
+    <b>تاريخ الطلب:</b> ${dateText(r.created_at)}<br>
+    ${r.txid?`رقم المعاملة: <span dir="ltr">${safe(r.txid)}</span><br>`:""}
+    ${buttons}
+   </div>
+  `;
+ }).join("");
+}
+
+async function approveDailyClaim(id){
+ const txid=prompt(
+  "أرسل USDT إلى عنوان المستخدم أولاً، ثم اكتب رقم المعاملة TXID هنا:"
+ );
+
+ if(!txid||!txid.trim())
+  return message("لم يتم اعتماد الطلب؛ رقم المعاملة مطلوب.");
+
+ if(!confirm("هل أرسلت المبلغ فعلياً وتأكدت من نجاح التحويل؟"))
+  return;
+
+ const {data,error}=await db.rpc("admin_review_daily_claim",{
+  p_claim_id:id,
+  p_new_status:"approved",
+  p_txid:txid.trim()
+ });
+
+ if(error)return message("تعذر اعتماد الطلب: "+error.message);
+
+ if(data!==true)
+  return message("لم يتغير الطلب؛ ربما تمت مراجعته مسبقاً.");
+
+ message("تم اعتماد طلب جني الأرباح وتسجيل عملية الصرف.");
+ await loadAdminClaims();
+ await loadMyClaims();
+ await loadWallet();
+}
+
+async function rejectDailyClaim(id){
+ if(!confirm("هل تريد رفض طلب جني الأرباح؟"))return;
+
+ const {data,error}=await db.rpc("admin_review_daily_claim",{
+  p_claim_id:id,
+  p_new_status:"rejected",
+  p_txid:null
+ });
+
+ if(error)return message("تعذر رفض الطلب: "+error.message);
+
+ if(data!==true)
+  return message("لم يتغير الطلب؛ ربما تمت مراجعته مسبقاً.");
+
+ message("تم رفض طلب جني الأرباح.");
+ await loadAdminClaims();
+ await loadMyClaims();
 }
 
 async function loadUsers(){
  if(!isAdmin)return;
+
  const box=document.getElementById("usersList");
  box.textContent="جارٍ تحميل المستخدمين...";
 
@@ -466,6 +802,7 @@ async function loadUsers(){
   box.textContent="تعذر تحميل المستخدمين.";
   return;
  }
+
  if(!data||!data.length){
   box.textContent="لا يوجد مستخدمون.";
   return;
@@ -474,7 +811,11 @@ async function loadUsers(){
  box.innerHTML=`
   <div class="table-wrap">
    <table>
-    <tr><th>البريد الإلكتروني</th><th>الاسم</th><th>تاريخ التسجيل</th></tr>
+    <tr>
+     <th>البريد الإلكتروني</th>
+     <th>الاسم</th>
+     <th>تاريخ التسجيل</th>
+    </tr>
     ${data.map(u=>`
      <tr>
       <td>${safe(u.email||"—")}</td>
@@ -501,6 +842,7 @@ db.auth.onAuthStateChange((event,session)=>{
  }else{
   currentUser=null;
   isAdmin=false;
+
   document.getElementById("authPanel").classList.remove("hidden");
   document.getElementById("userPanel").classList.add("hidden");
   document.getElementById("recoveryPanel").classList.add("hidden");
