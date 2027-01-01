@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -24,6 +25,10 @@ button.danger{background:#702c2c;color:white}
 .muted{color:#aaa;font-size:13px;line-height:1.8}
 .tabs{display:flex;gap:7px;flex-wrap:wrap}
 .tabs button{flex:1;min-width:110px}
+.withdraw-card{background:#10251b;border:1px solid #267447;border-radius:14px;padding:18px;margin:14px 0}
+.withdraw-card h3{color:#75d99b}
+.withdraw-card button{background:#25834d;color:white}
+.withdraw-card input{background:#14271c;border-color:#397451}
 </style>
 </head>
 <body>
@@ -65,16 +70,15 @@ button.danger{background:#702c2c;color:white}
 
 <div class="card">
 <h3>ملخص الحساب</h3>
-<p>الرصيد</p>
+<p>رأس المال</p>
 <div class="balance" id="frozen">0.00 USDT</div>
 
-<p>الأرباح المتاحة</p>
+<p>الأرباح المتاحة للسحب</p>
 <div class="balance" id="profits">0.00 USDT</div>
 
 <p class="muted">
-الرصيد والأرباح قيود داخلية في سجل المنصة.
-الرصيد غير متاح للسحب، والسحب يكون من الأرباح المتاحة فقط.
-الأرصدة الداخلية لا تعني أن العملات أُرسلت إلى محفظتك.
+رأس المال منفصل عن الأرباح ولا يمكن سحبه.
+الأرباح المتاحة تُحتسب من الحركات المسجلة فعلياً في حسابك.
 </p>
 
 <button class="secondary" onclick="refreshAccount()">تحديث الحساب</button>
@@ -85,11 +89,15 @@ button.danger{background:#702c2c;color:white}
 
 <select id="plan">
 <option value="">اختر الباقة</option>
-<option value="100">100 USDT — مستهدف توضيحي 3 USDT يومياً، غير مضمون</option>
-<option value="500">500 USDT — مستهدف توضيحي 20 USDT يومياً، غير مضمون</option>
-<option value="1000">1000 USDT — مستهدف توضيحي 50 USDT يومياً، غير مضمون</option>
-<option value="5000">5000 USDT — مستهدف توضيحي 250 USDT يومياً، غير مضمون</option>
+<option value="100">100 USDT — مستهدف يومي تقديري 3 USDT</option>
+<option value="500">500 USDT — مستهدف يومي تقديري 20 USDT</option>
+<option value="1000">1000 USDT — مستهدف يومي تقديري 50 USDT</option>
+<option value="5000">5000 USDT — مستهدف يومي تقديري 250 USDT</option>
 </select>
+
+<p class="muted">
+المستهدفات اليومية تقديرية وليست أرباحاً محققة أو رصيداً قابلاً للسحب تلقائياً.
+</p>
 
 <button onclick="showDeposit()">متابعة الإيداع</button>
 
@@ -114,14 +122,14 @@ button.danger{background:#702c2c;color:white}
 <p id="depositMsg" class="muted"></p>
 </div>
 
-<div class="card">
+<div class="withdraw-card">
 <h3>طلب سحب الأرباح</h3>
+<p class="muted">يمكن طلب السحب من الأرباح المتاحة فقط، ولا يشمل رأس المال.</p>
 <input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="المبلغ المراد سحبه">
 <input id="withdrawAddress" placeholder="عنوان محفظتك على TRC20">
 <button onclick="submitWithdrawal()">إرسال طلب السحب</button>
 <p class="muted">
-السحب من الأرباح المتاحة فقط وليس من الرصيد.
-يحوّل المدير المبلغ يدوياً، ثم يعتمد الطلب بعد إتمام التحويل الفعلي.
+يقوم المدير بالتحويل يدوياً من محفظته، ثم يعتمد الطلب بعد إتمام التحويل الفعلي.
 </p>
 <p id="withdrawMsg" class="muted"></p>
 </div>
@@ -197,9 +205,7 @@ async function signIn(){
   return msg("authMsg","أدخل البريد الإلكتروني وكلمة المرور.");
  }
 
- const {data,error}=await db.auth.signInWithPassword({
-  email,password
- });
+ const {data,error}=await db.auth.signInWithPassword({email,password});
 
  if(error)return msg("authMsg",error.message);
 
@@ -336,7 +342,7 @@ async function loadWallet(){
  });
 
  $("frozen").textContent=balance.toFixed(2)+" USDT";
- $("profits").textContent=(profit-withdrawal).toFixed(2)+" USDT";
+ $("profits").textContent=Math.max(0,profit-withdrawal).toFixed(2)+" USDT";
 }
 
 /* سجل الحركات */
@@ -639,6 +645,10 @@ async function addProfit(){
   return msg("profitMsg","أكمل البيانات المطلوبة.");
  }
 
+ if(!confirm("تأكد أن هذا المبلغ يمثل أرباحاً فعلية متحققة قبل إضافته إلى الرصيد القابل للسحب.")){
+  return;
+ }
+
  const button=document.querySelector("#profitsSection button");
  button.disabled=true;
  button.textContent="جارٍ الإضافة...";
@@ -655,7 +665,7 @@ async function addProfit(){
    return;
   }
 
-  msg("profitMsg","تمت إضافة الأرباح إلى سجل المستخدم بنجاح.");
+  msg("profitMsg","تمت إضافة الحركة إلى سجل المستخدم.");
   $("profitUserId").value="";
   $("profitAmount").value="";
   $("profitDescription").value="";
@@ -719,7 +729,7 @@ async function loadClaims(){
 async function reviewClaim(id,status){
  if(status==="approved"){
   const confirmed=confirm(
-   "هل أرسلت الأرباح فعلياً من محفظتك إلى المستخدم؟\n\nبعد الموافقة سيتم خصم المبلغ من الأرباح المتاحة."
+   "هل أرسلت الأرباح فعلياً من محفظتك إلى المستخدم؟\n\nبعد الموافقة سيتم تحديث سجل السحب."
   );
 
   if(!confirmed)return;
@@ -733,7 +743,7 @@ async function reviewClaim(id,status){
 
  if(error)return alert(error.message);
 
- alert(status==="approved"?"تم إتمام السحب وتحديث السجل.":"تم رفض طلب السحب.");
+ alert(status==="approved"?"تم تحديث طلب السحب.":"تم رفض طلب السحب.");
 
  await loadClaims();
  await loadWallet();
