@@ -16,7 +16,7 @@ input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;borde
 button{background:#b99745;color:#111;font-weight:bold;border:0;cursor:pointer}
 button.secondary{background:#333;color:white}
 small,.muted{color:#aaa}
-.hidden{display:none}
+.hidden{display:none!important}
 .gold{color:#d9b75c}
 .balance{font-size:25px;color:#d9b75c;font-weight:bold}
 .item{padding:12px;border-bottom:1px solid #333;overflow-wrap:anywhere}
@@ -59,6 +59,7 @@ small,.muted{color:#aaa}
 
 <div class="card">
 <h3>طلب إيداع</h3>
+
 <select id="plan">
 <option value="">اختر الباقة</option>
 <option value="100">100 USDT — مستهدف توضيحي 3 USDT يومياً، غير مضمون</option>
@@ -66,14 +67,24 @@ small,.muted{color:#aaa}
 <option value="1000">1000 USDT — مستهدف توضيحي 50 USDT يومياً، غير مضمون</option>
 <option value="5000">5000 USDT — مستهدف توضيحي 250 USDT يومياً، غير مضمون</option>
 </select>
+
 <button onclick="showDeposit()">متابعة الإيداع</button>
+
+<!-- العنوان والإيصال مخفيان حتى اختيار الباقة -->
 <div id="depositDetails" class="hidden">
-<p class="notice">أرسل USDT على شبكة TRC20 فقط. لا ترسل قبل التأكد من الشبكة والعنوان.</p>
-<p>عنوان الاستلام:</p>
+<p class="notice">
+أرسل المبلغ المحدد على شبكة TRC20 فقط، ثم أرفق صورة إثبات التحويل.
+تأكد من الشبكة والعنوان قبل الإرسال.
+</p>
+
+<p>عنوان محفظة الاستلام:</p>
 <input id="receiveAddress" readonly value="TEwkToFCpLtBrWtBASqifdsBdLcStT92DC">
+
 <button class="secondary" onclick="copyAddress()">نسخ العنوان</button>
-<label>ارفع إيصال التحويل</label>
+
+<p>إرفاق صورة التحويل:</p>
 <input id="receipt" type="file" accept="image/png,image/jpeg,image/webp">
+
 <button onclick="submitDeposit()">إرسال طلب الإيداع</button>
 </div>
 <p id="depositMsg"></p>
@@ -199,10 +210,19 @@ async function loadHistory(){
  });
  if(!data||!data.length)msg("history","لا توجد حركات حتى الآن.");
 }
+
+/* إظهار العنوان فقط بعد اختيار الباقة */
 function showDeposit(){
- if(!$("plan").value)return alert("اختر الباقة أولاً");
- $("depositDetails").classList.remove("hidden");
+ const plan=$("plan").value;
+ const details=$("depositDetails");
+ if(!plan){
+  alert("يرجى اختيار الباقة أولاً");
+  details.classList.add("hidden");
+  return;
+ }
+ details.classList.remove("hidden");
 }
+
 async function copyAddress(){
  try{
   await navigator.clipboard.writeText(RECEIVE_ADDRESS);
@@ -228,12 +248,15 @@ async function submitDeposit(){
  });
  if(error)return msg("depositMsg",error.message);
  msg("depositMsg","تم إرسال طلب الإيداع للمراجعة. لم تتم إضافة رأس المال بعد.");
+ $("depositDetails").classList.add("hidden");
+ $("receipt").value="";
+ $("plan").value="";
 }
 async function submitWithdrawal(){
  const amount=Number($("withdrawAmount").value);
  const address=$("withdrawAddress").value.trim();
  if(!amount||amount<=0||!address)return msg("withdrawMsg","أدخل مبلغاً وعنوان محفظة.");
- const {data,error}=await db.from("daily_earnings_claims").insert({
+ const {error}=await db.from("daily_earnings_claims").insert({
   user_id:currentUser.id,
   amount,
   wallet_address:address,
