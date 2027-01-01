@@ -15,19 +15,21 @@ main{max-width:650px;margin:auto;padding:18px}
 input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #555;background:#222;color:white;font-size:15px}
 button{background:#b99745;color:#111;font-weight:bold;border:0;cursor:pointer}
 button.secondary{background:#333;color:white}
-small,.muted{color:#aaa}
 .hidden{display:none!important}
 .gold{color:#d9b75c}
 .balance{font-size:25px;color:#d9b75c;font-weight:bold}
 .item{padding:12px;border-bottom:1px solid #333;overflow-wrap:anywhere}
 .notice{background:#292316;padding:12px;border-radius:8px;color:#f1d68c}
+.muted{color:#aaa;font-size:13px;line-height:1.7}
 </style>
 </head>
 <body>
+
 <header>
 <h1>NAWA | نواة</h1>
 <p>منصة إدارة الإيداعات والأرباح</p>
 </header>
+
 <main>
 
 <section id="auth" class="card">
@@ -41,6 +43,7 @@ small,.muted{color:#aaa}
 </section>
 
 <section id="app" class="hidden">
+
 <div class="card">
 <h2>مرحباً بك</h2>
 <p id="userEmail"></p>
@@ -53,10 +56,14 @@ small,.muted{color:#aaa}
 <div class="balance" id="frozen">0.00 USDT</div>
 <p>الأرباح المتاحة في السجل الداخلي</p>
 <div class="balance" id="profits">0.00 USDT</div>
-<p class="muted">رأس المال المجمد غير متاح للسحب. الأرباح لا تصبح قابلة للتحويل إلا بعد تحققها وإرسالها فعلياً.</p>
-<button class="secondary" onclick="loadWallet()">تحديث الرصيد</button>
+<p class="muted">
+رأس المال المجمد غير متاح للسحب. الأرباح المتاحة هي قيود داخلية،
+ولا تعني أن العملات أُرسلت إلى محفظتك.
+</p>
+<button class="secondary" onclick="refreshAccount()">تحديث الحساب</button>
 </div>
 
+<!-- الإيداع -->
 <div class="card">
 <h3>طلب إيداع</h3>
 
@@ -70,11 +77,12 @@ small,.muted{color:#aaa}
 
 <button onclick="showDeposit()">متابعة الإيداع</button>
 
-<!-- العنوان والإيصال مخفيان حتى اختيار الباقة -->
+<!-- مخفي إلى أن يختار المستخدم الباقة -->
 <div id="depositDetails" class="hidden">
 <p class="notice">
-أرسل المبلغ المحدد على شبكة TRC20 فقط، ثم أرفق صورة إثبات التحويل.
-تأكد من الشبكة والعنوان قبل الإرسال.
+أرسل المبلغ المحدد على شبكة TRC20 فقط.
+تأكد من الشبكة والعنوان قبل التحويل.
+بعد التحويل أرفق صورة الإيصال.
 </p>
 
 <p>عنوان محفظة الاستلام:</p>
@@ -87,15 +95,20 @@ small,.muted{color:#aaa}
 
 <button onclick="submitDeposit()">إرسال طلب الإيداع</button>
 </div>
+
 <p id="depositMsg"></p>
 </div>
 
+<!-- السحب -->
 <div class="card">
 <h3>طلب سحب الأرباح</h3>
-<input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="المبلغ المراد سحبه">
+<input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="المبلغ المراد سحبه">
 <input id="withdrawAddress" placeholder="عنوان محفظتك على TRC20">
 <button onclick="submitWithdrawal()">إرسال طلب السحب</button>
-<p class="muted">السحب من الأرباح المتاحة فقط، وليس من رأس المال المجمد.</p>
+<p class="muted">
+السحب من الأرباح المتاحة فقط، وليس من رأس المال المجمد.
+بعد تقديم الطلب، يحوّل المدير المبلغ يدوياً ثم يعتمد الطلب.
+</p>
 <p id="withdrawMsg"></p>
 </div>
 
@@ -104,24 +117,32 @@ small,.muted{color:#aaa}
 <div id="history">لا توجد حركات معروضة.</div>
 </div>
 
+<!-- لوحة المدير -->
 <section id="admin" class="hidden">
+
 <div class="card">
 <h2 class="gold">لوحة المدير</h2>
 <h3>طلبات الإيداع</h3>
 <div id="depositsList"></div>
 </div>
+
 <div class="card">
-<h3>إضافة أرباح فعلية إلى السجل الداخلي</h3>
+<h3>إضافة أرباح إلى سجل المستخدم</h3>
 <input id="profitUserId" placeholder="UUID المستخدم">
 <input id="profitAmount" type="number" min="0.01" step="0.01" placeholder="مبلغ الأرباح">
 <input id="profitDescription" placeholder="وصف سبب إضافة الأرباح">
 <button onclick="addProfit()">إضافة الأرباح</button>
 <p id="profitMsg"></p>
 </div>
+
 <div class="card">
 <h3>طلبات سحب الأرباح</h3>
+<p class="muted">
+حوّل المبلغ يدوياً من محفظتك أولاً، ثم اضغط موافقة وإتمام السحب.
+</p>
 <div id="claimsList"></div>
 </div>
+
 </section>
 </section>
 </main>
@@ -130,115 +151,190 @@ small,.muted{color:#aaa}
 const SUPABASE_URL = "https://xgngetzbgrrjinlikqpf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
 const RECEIVE_ADDRESS = "TEwkToFCpLtBrWtBASqifdsBdLcStT92DC";
+
 const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser = null;
 let isAdmin = false;
 
 const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent=text;
 
+/* تسجيل الدخول */
 async function signIn(){
  const {data,error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),password:$("password").value
+  email:$("email").value.trim(),
+  password:$("password").value
  });
  if(error)return msg("authMsg",error.message);
  await startApp(data.user);
 }
+
+/* إنشاء حساب */
 async function signUp(){
  const {data,error}=await db.auth.signUp({
-  email:$("email").value.trim(),password:$("password").value
+  email:$("email").value.trim(),
+  password:$("password").value
  });
  if(error)return msg("authMsg",error.message);
  msg("authMsg","تم إنشاء الحساب. تحقق من بريدك إذا طُلب تأكيد البريد.");
  if(data.session)await startApp(data.user);
 }
+
+/* استعادة كلمة المرور */
 async function resetPassword(){
- const {error}=await db.auth.resetPasswordForEmail($("email").value.trim(),{
-  redirectTo:"https://nawarading.github.io/nawa/"
- });
+ const {error}=await db.auth.resetPasswordForEmail(
+  $("email").value.trim(),
+  {redirectTo:"https://nawarading.github.io/nawa/"}
+ );
  msg("authMsg",error?error.message:"إذا كان البريد صحيحاً ستصلك رسالة الاستعادة.");
 }
+
+/* تسجيل الخروج */
 async function signOut(){
  await db.auth.signOut();
  location.reload();
 }
+
+/* بدء الحساب */
 async function startApp(user){
  currentUser=user;
  $("auth").classList.add("hidden");
  $("app").classList.remove("hidden");
  $("userEmail").textContent=user.email||"";
+
  const {data,error}=await db.rpc("is_nawa_admin");
  isAdmin=!error&&data===true;
- if(isAdmin)$("admin").classList.remove("hidden");
+
+ if(isAdmin){
+  $("admin").classList.remove("hidden");
+ }
+
+ await refreshAccount();
+}
+
+/* تحديث الحساب */
+async function refreshAccount(){
  await loadWallet();
  await loadHistory();
+
  if(isAdmin){
   await loadDeposits();
   await loadClaims();
  }
 }
+
+/* تحميل الأرصدة */
 async function loadWallet(){
  if(!currentUser)return;
+
  const {data,error}=await db.from("wallet_ledger")
-  .select("movement_type,amount")
-  .eq("user_id",currentUser.id);
+ .select("movement_type,amount")
+ .eq("user_id",currentUser.id);
+
  if(error){
-  msg("history","تعذر تحميل السجل: "+error.message);
+  console.error(error);
   return;
  }
- let frozen=0,profit=0,withdrawal=0;
+
+ let frozen=0;
+ let profit=0;
+ let withdrawal=0;
+
  (data||[]).forEach(x=>{
   const amount=Number(x.amount)||0;
+
   if(x.movement_type==="deposit")frozen+=amount;
   if(x.movement_type==="profit")profit+=amount;
   if(x.movement_type==="withdrawal")withdrawal+=amount;
  });
+
  $("frozen").textContent=frozen.toFixed(2)+" USDT";
  $("profits").textContent=(profit-withdrawal).toFixed(2)+" USDT";
 }
+
+/* سجل الحركات */
 async function loadHistory(){
  const {data,error}=await db.from("wallet_ledger")
- .select("*").eq("user_id",currentUser.id)
- .order("created_at",{ascending:false}).limit(50);
- if(error)return msg("history",error.message);
+ .select("*")
+ .eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false})
+ .limit(50);
+
+ if(error){
+  msg("history",error.message);
+  return;
+ }
+
  $("history").innerHTML="";
+
  (data||[]).forEach(x=>{
   const div=document.createElement("div");
   div.className="item";
-  div.textContent=(x.movement_type||"حركة")+" — "+Number(x.amount).toFixed(2)+" USDT — "+(x.description||"");
+  div.textContent=
+   (x.movement_type||"حركة")+" — "+
+   Number(x.amount).toFixed(2)+" USDT — "+
+   (x.description||"");
   $("history").appendChild(div);
  });
- if(!data||!data.length)msg("history","لا توجد حركات حتى الآن.");
+
+ if(!data||!data.length){
+  msg("history","لا توجد حركات حتى الآن.");
+ }
 }
 
-/* إظهار العنوان فقط بعد اختيار الباقة */
+/* إظهار عنوان الإيداع */
 function showDeposit(){
  const plan=$("plan").value;
- const details=$("depositDetails");
+
  if(!plan){
   alert("يرجى اختيار الباقة أولاً");
-  details.classList.add("hidden");
+  $("depositDetails").classList.add("hidden");
   return;
  }
- details.classList.remove("hidden");
+
+ $("depositDetails").classList.remove("hidden");
 }
 
+/* نسخ العنوان */
 async function copyAddress(){
  try{
   await navigator.clipboard.writeText(RECEIVE_ADDRESS);
   alert("تم نسخ العنوان");
- }catch(e){alert(RECEIVE_ADDRESS);}
+ }catch(e){
+  alert(RECEIVE_ADDRESS);
+ }
 }
+
+/* إرسال طلب الإيداع */
 async function submitDeposit(){
  const amount=Number($("plan").value);
  const file=$("receipt").files[0];
- if(!amount||!file)return msg("depositMsg","اختر الباقة وارفع الإيصال.");
- if(file.size>5*1024*1024)return msg("depositMsg","حجم الإيصال يجب ألا يتجاوز 5MB.");
+
+ if(!amount||!file){
+  return msg("depositMsg","اختر الباقة وارفع صورة الإيصال.");
+ }
+
+ if(file.size>5*1024*1024){
+  return msg("depositMsg","حجم الصورة يجب ألا يتجاوز 5MB.");
+ }
+
  const ext=file.name.split(".").pop().toLowerCase();
- if(!["png","jpg","jpeg","webp"].includes(ext))return msg("depositMsg","صيغة الملف غير مدعومة.");
+
+ if(!["png","jpg","jpeg","webp"].includes(ext)){
+  return msg("depositMsg","صيغة الصورة غير مدعومة.");
+ }
+
  const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
- const {error:upError}=await db.storage.from("nawa-receipts").upload(path,file);
- if(upError)return msg("depositMsg",upError.message);
+
+ const {error:uploadError}=await db.storage
+ .from("nawa-receipts")
+ .upload(path,file);
+
+ if(uploadError){
+  return msg("depositMsg",uploadError.message);
+ }
+
  const {error}=await db.from("deposit_requests").insert({
   user_id:currentUser.id,
   plan_amount:amount,
@@ -246,120 +342,233 @@ async function submitDeposit(){
   status:"submitted",
   network:"TRC20"
  });
- if(error)return msg("depositMsg",error.message);
+
+ if(error){
+  return msg("depositMsg",error.message);
+ }
+
  msg("depositMsg","تم إرسال طلب الإيداع للمراجعة. لم تتم إضافة رأس المال بعد.");
+
  $("depositDetails").classList.add("hidden");
  $("receipt").value="";
  $("plan").value="";
 }
+
+/* طلب سحب الأرباح */
 async function submitWithdrawal(){
  const amount=Number($("withdrawAmount").value);
  const address=$("withdrawAddress").value.trim();
- if(!amount||amount<=0||!address)return msg("withdrawMsg","أدخل مبلغاً وعنوان محفظة.");
+
+ if(!amount||amount<=0||!address){
+  return msg("withdrawMsg","أدخل مبلغاً صحيحاً وعنوان محفظة.");
+ }
+
  const {error}=await db.from("daily_earnings_claims").insert({
   user_id:currentUser.id,
-  amount,
+  amount:amount,
   wallet_address:address,
   status:"submitted"
  });
- if(error)return msg("withdrawMsg",error.message);
- msg("withdrawMsg","تم إرسال طلب السحب للمراجعة. لم يتم التحويل بعد.");
- await loadClaims();
+
+ if(error){
+  return msg("withdrawMsg",error.message);
+ }
+
+ msg("withdrawMsg","تم إرسال طلب السحب للمدير. لم يتم التحويل بعد.");
+ $("withdrawAmount").value="";
+ $("withdrawAddress").value="";
+
+ if(isAdmin)await loadClaims();
 }
+
+/* طلبات الإيداع للمدير */
 async function loadDeposits(){
  const {data,error}=await db.from("deposit_requests")
- .select("*").order("created_at",{ascending:false}).limit(100);
- if(error)return msg("depositsList",error.message);
+ .select("*")
+ .order("created_at",{ascending:false})
+ .limit(100);
+
+ if(error){
+  return msg("depositsList",error.message);
+ }
+
  $("depositsList").innerHTML="";
+
  (data||[]).forEach(x=>{
-  const div=document.createElement("div");div.className="item";
+  const div=document.createElement("div");
+  div.className="item";
+
   const info=document.createElement("p");
-  info.textContent="طلب "+x.id+" | المستخدم "+x.user_id+" | المبلغ "+x.plan_amount+" | الحالة "+x.status;
+  info.textContent=
+   "طلب: "+x.id+
+   " | المستخدم: "+x.user_id+
+   " | المبلغ: "+x.plan_amount+
+   " | الحالة: "+x.status;
+
   div.appendChild(info);
+
   if(x.receipt_path){
-   const b=document.createElement("button");b.textContent="عرض الإيصال";
+   const b=document.createElement("button");
+   b.textContent="عرض الإيصال";
    b.onclick=()=>viewReceipt(x.receipt_path);
    div.appendChild(b);
   }
+
   if(x.status==="submitted"){
-   const a=document.createElement("button");a.textContent="اعتماد الإيداع بعد التحقق الفعلي";
+   const a=document.createElement("button");
+   a.textContent="اعتماد الإيداع بعد التحقق الفعلي";
    a.onclick=()=>reviewDeposit(x.id,"verified");
-   const r=document.createElement("button");r.className="secondary";r.textContent="رفض الطلب";
+
+   const r=document.createElement("button");
+   r.className="secondary";
+   r.textContent="رفض الطلب";
    r.onclick=()=>reviewDeposit(x.id,"rejected");
+
    div.append(a,r);
   }
+
   $("depositsList").appendChild(div);
  });
 }
+
+/* عرض صورة الإيصال */
 async function viewReceipt(path){
- const {data,error}=await db.storage.from("nawa-receipts").createSignedUrl(path,300);
+ const {data,error}=await db.storage
+ .from("nawa-receipts")
+ .createSignedUrl(path,300);
+
  if(error)return alert(error.message);
+
  window.open(data.signedUrl,"_blank");
 }
+
+/* مراجعة الإيداع */
 async function reviewDeposit(id,status){
- if(status==="verified"&&!confirm("هل تحققت من وصول USDT فعلياً إلى محفظتك؟"))return;
+ if(status==="verified"){
+  if(!confirm("هل تحققت من وصول USDT فعلياً إلى محفظتك؟"))return;
+ }
+
  const {error}=await db.rpc("admin_review_deposit",{
-  p_deposit_id:id,p_new_status:status
+  p_deposit_id:id,
+  p_new_status:status
  });
+
  if(error)return alert(error.message);
- alert("تم تحديث الطلب");
+
+ alert("تم تحديث طلب الإيداع.");
  await loadDeposits();
  await loadWallet();
 }
+
+/* إضافة أرباح */
 async function addProfit(){
  const userId=$("profitUserId").value.trim();
  const amount=Number($("profitAmount").value);
  const description=$("profitDescription").value.trim();
- if(!userId||!amount||amount<=0||!description)return msg("profitMsg","أكمل البيانات.");
+
+ if(!userId||!amount||amount<=0||!description){
+  return msg("profitMsg","أكمل البيانات المطلوبة.");
+ }
+
  const {error}=await db.rpc("admin_add_profit",{
-  p_user_id:userId,p_amount:amount,p_description:description
+  p_user_id:userId,
+  p_amount:amount,
+  p_description:description
  });
- if(error)return msg("profitMsg",error.message);
- msg("profitMsg","تمت إضافة القيد إلى سجل الأرباح الداخلي.");
+
+ if(error){
+  return msg("profitMsg",error.message);
+ }
+
+ msg("profitMsg","تمت إضافة قيد الأرباح إلى سجل المستخدم.");
+ $("profitUserId").value="";
+ $("profitAmount").value="";
+ $("profitDescription").value="";
 }
+
+/* تحميل طلبات السحب */
 async function loadClaims(){
  const {data,error}=await db.from("daily_earnings_claims")
- .select("*").order("created_at",{ascending:false}).limit(100);
- if(error)return msg("claimsList",error.message);
+ .select("*")
+ .order("created_at",{ascending:false})
+ .limit(100);
+
+ if(error){
+  return msg("claimsList",error.message);
+ }
+
  $("claimsList").innerHTML="";
+
  (data||[]).forEach(x=>{
-  const div=document.createElement("div");div.className="item";
+  const div=document.createElement("div");
+  div.className="item";
+
   const p=document.createElement("p");
-  p.textContent="طلب "+x.id+" | المستخدم "+x.user_id+" | المبلغ "+x.amount+" | المحفظة "+x.wallet_address+" | الحالة "+x.status;
+  p.textContent=
+   "طلب: "+x.id+
+   " | المستخدم: "+x.user_id+
+   " | المبلغ: "+x.amount+" USDT"+
+   " | المحفظة: "+x.wallet_address+
+   " | الحالة: "+x.status;
+
   div.appendChild(p);
+
   if(x.status==="submitted"){
-   const input=document.createElement("input");
-   input.placeholder="TXID بعد التحويل الفعلي";
-   input.id="tx_"+x.id;
-   div.appendChild(input);
-   const b=document.createElement("button");b.textContent="اعتماد بعد التحويل";
+   const b=document.createElement("button");
+   b.textContent="موافقة وإتمام السحب";
    b.onclick=()=>reviewClaim(x.id,"approved");
-   const r=document.createElement("button");r.className="secondary";r.textContent="رفض الطلب";
+
+   const r=document.createElement("button");
+   r.className="secondary";
+   r.textContent="رفض الطلب";
    r.onclick=()=>reviewClaim(x.id,"rejected");
+
    div.append(b,r);
   }
+
   $("claimsList").appendChild(div);
  });
 }
+
+/* اعتماد السحب بدون TXID */
 async function reviewClaim(id,status){
- let txid=null;
+
  if(status==="approved"){
-  txid=$("tx_"+id).value.trim();
-  if(!txid)return alert("أدخل TXID بعد التحويل الفعلي.");
-  if(!confirm("هل أرسلت USDT فعلياً إلى المستخدم؟"))return;
+  const confirmed=confirm(
+   "هل أرسلت الأرباح فعلياً من محفظتك إلى المستخدم؟\n\nبعد الموافقة سيتم خصم المبلغ من الأرباح المتاحة."
+  );
+
+  if(!confirmed)return;
  }
+
  const {error}=await db.rpc("admin_review_daily_claim",{
-  p_claim_id:id,p_new_status:status,p_txid:txid
+  p_claim_id:id,
+  p_new_status:status,
+  p_txid:null
  });
- if(error)return alert(error.message);
- alert("تم تحديث طلب السحب");
+
+ if(error){
+  return alert(error.message);
+ }
+
+ alert(
+  status==="approved"
+  ?"تم إتمام السحب وتحديث السجل."
+  :"تم رفض طلب السحب."
+ );
+
  await loadClaims();
  await loadWallet();
  await loadHistory();
 }
+
+/* استعادة الجلسة */
 db.auth.getSession().then(({data})=>{
- if(data.session)startApp(data.session.user);
+ if(data.session){
+  startApp(data.session.user);
+ }
 });
 </script>
+
 </body>
 </html>
