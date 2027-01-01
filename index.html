@@ -1,767 +1,118 @@
-
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NAWA | نواة</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#111;border-bottom:1px solid #b99745}
-h1{color:#d9b75c;margin:0}
-main{max-width:700px;margin:auto;padding:18px}
-.card{background:#151515;border:1px solid #393126;border-radius:14px;padding:18px;margin:14px 0}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #555;background:#222;color:white;font-size:15px}
-button{background:#b99745;color:#111;font-weight:bold;border:0;cursor:pointer}
-button.secondary{background:#333;color:white}
-button.danger{background:#702c2c;color:white}
-.hidden{display:none!important}
-.gold{color:#d9b75c}
-.balance{font-size:25px;color:#d9b75c;font-weight:bold}
-.item{padding:12px;border-bottom:1px solid #333;overflow-wrap:anywhere;line-height:1.8}
-.notice{background:#292316;padding:12px;border-radius:8px;color:#f1d68c;line-height:1.8}
-.muted{color:#aaa;font-size:13px;line-height:1.8}
-.tabs{display:flex;gap:7px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:110px}
-.withdraw-card{background:#10251b;border:1px solid #267447;border-radius:14px;padding:18px;margin:14px 0}
-.withdraw-card h3{color:#75d99b}
-.withdraw-card button{background:#25834d;color:white}
-.withdraw-card input{background:#14271c;border-color:#397451}
+.earnings-card {
+  background: #101d2c;
+  color: white;
+  border: 1px solid #263c52;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 15px 0;
+  text-align: center;
+}
+.earnings-card h3 { margin-top: 0; }
+.earnings-card select,
+.earnings-card button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 0;
+  font-size: 16px;
+}
+.earnings-card select {
+  background: #20364c;
+  color: white;
+}
+.earnings-card button {
+  background: #16a879;
+  color: white;
+  font-weight: bold;
+}
+.earnings-card button:disabled {
+  background: #586575;
+}
+#earningsAmount {
+  font-size: 30px;
+  font-weight: bold;
+  color: #35d6a0;
+  margin: 15px;
+}
+#earningsTimer {
+  margin-top: 12px;
+  color: #ffd36a;
+  font-weight: bold;
+}
 </style>
-</head>
-<body>
 
-<header>
-<h1>NAWA | نواة</h1>
-<p>منصة إدارة الإيداعات والأرباح</p>
-</header>
+<div class="earnings-card">
+  <h3>أرباح اليوم</h3>
+  <p>اختار الباقة</p>
 
-<main>
+  <select id="earningsPlan">
+    <option value="3">باقة 100 USDT</option>
+    <option value="20">باقة 500 USDT</option>
+    <option value="50">باقة 1000 USDT</option>
+    <option value="250">باقة 5000 USDT</option>
+  </select>
 
-<section id="auth" class="card">
-<h2>تسجيل الدخول</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="signIn()">دخول</button>
+  <div id="earningsAmount">3 USDT</div>
 
-<hr style="border-color:#333;margin:20px 0">
+  <button id="claimEarningsBtn" onclick="claimDailyEstimate()">
+    اضغط لاستلام أرباح اليوم
+  </button>
 
-<h3>إنشاء حساب جديد</h3>
-<input id="newName" placeholder="الاسم الكامل" maxlength="80">
-<input id="newEmail" type="email" placeholder="البريد الإلكتروني">
-<input id="newPassword" type="password" placeholder="كلمة المرور">
-<button onclick="signUp()">إنشاء حساب</button>
-
-<button class="secondary" onclick="resetPassword()">استعادة كلمة المرور</button>
-<p id="authMsg" class="muted"></p>
-</section>
-
-<section id="app" class="hidden">
-
-<div class="card">
-<h2>مرحباً بك</h2>
-<p id="userName"></p>
-<p id="userEmail" class="muted"></p>
-<p id="memberNumber" class="gold"></p>
-<button class="secondary" onclick="signOut()">تسجيل خروج</button>
+  <div id="earningsTimer"></div>
+  <p style="font-size:12px;color:#b8c5d3">
+    المبلغ تقديري، والضغط يسجل طلب اهتمام فقط ولا ينشئ رصيداً أو تحويلاً فعلياً.
+  </p>
 </div>
-
-<div class="card">
-<h3>ملخص الحساب</h3>
-<p>رأس المال</p>
-<div class="balance" id="frozen">0.00 USDT</div>
-
-<p>الأرباح المتاحة للسحب</p>
-<div class="balance" id="profits">0.00 USDT</div>
-
-<p class="muted">
-رأس المال منفصل عن الأرباح ولا يمكن سحبه.
-الأرباح المتاحة تُحتسب من الحركات المسجلة فعلياً في حسابك.
-</p>
-
-<button class="secondary" onclick="refreshAccount()">تحديث الحساب</button>
-</div>
-
-<div class="card">
-<h3>طلب إيداع</h3>
-
-<select id="plan">
-<option value="">اختر الباقة</option>
-<option value="100">100 USDT — مستهدف يومي تقديري 3 USDT</option>
-<option value="500">500 USDT — مستهدف يومي تقديري 20 USDT</option>
-<option value="1000">1000 USDT — مستهدف يومي تقديري 50 USDT</option>
-<option value="5000">5000 USDT — مستهدف يومي تقديري 250 USDT</option>
-</select>
-
-<p class="muted">
-المستهدفات اليومية تقديرية وليست أرباحاً محققة أو رصيداً قابلاً للسحب تلقائياً.
-</p>
-
-<button onclick="showDeposit()">متابعة الإيداع</button>
-
-<div id="depositDetails" class="hidden">
-<p class="notice">
-أرسل المبلغ المحدد على شبكة TRC20 فقط.
-تأكد من الشبكة والعنوان قبل التحويل.
-بعد التحويل أرفق صورة الإيصال.
-لن يضاف المبلغ إلى الرصيد قبل التحقق الفعلي من وصوله.
-</p>
-
-<p>عنوان محفظة الاستلام:</p>
-<input id="receiveAddress" readonly value="TEwkToFCpLtBrWtBASqifdsBdLcStT92DC">
-<button class="secondary" onclick="copyAddress()">نسخ العنوان</button>
-
-<p>إرفاق صورة التحويل:</p>
-<input id="receipt" type="file" accept="image/png,image/jpeg,image/webp">
-
-<button onclick="submitDeposit()">إرسال طلب الإيداع</button>
-</div>
-
-<p id="depositMsg" class="muted"></p>
-</div>
-
-<div class="withdraw-card">
-<h3>طلب سحب الأرباح</h3>
-<p class="muted">يمكن طلب السحب من الأرباح المتاحة فقط، ولا يشمل رأس المال.</p>
-<input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="المبلغ المراد سحبه">
-<input id="withdrawAddress" placeholder="عنوان محفظتك على TRC20">
-<button onclick="submitWithdrawal()">إرسال طلب السحب</button>
-<p class="muted">
-يقوم المدير بالتحويل يدوياً من محفظته، ثم يعتمد الطلب بعد إتمام التحويل الفعلي.
-</p>
-<p id="withdrawMsg" class="muted"></p>
-</div>
-
-<div class="card">
-<h3>سجل الحركات</h3>
-<div id="history">لا توجد حركات معروضة.</div>
-</div>
-
-<section id="admin" class="hidden">
-
-<div class="card">
-<h2 class="gold">لوحة المدير</h2>
-<div class="tabs">
-<button onclick="showAdminSection('depositsSection')">طلبات الإيداع</button>
-<button onclick="showAdminSection('claimsSection')">طلبات السحب</button>
-<button onclick="showAdminSection('membersSection')">المشتركون</button>
-<button onclick="showAdminSection('profitsSection')">إضافة أرباح</button>
-</div>
-</div>
-
-<div class="card" id="depositsSection">
-<h3>طلبات الإيداع</h3>
-<div id="depositsList"></div>
-</div>
-
-<div class="card hidden" id="claimsSection">
-<h3>طلبات سحب الأرباح</h3>
-<p class="muted">حوّل المبلغ يدوياً من محفظتك أولاً، ثم اضغط موافقة وإتمام السحب.</p>
-<div id="claimsList"></div>
-</div>
-
-<div class="card hidden" id="membersSection">
-<h3>قائمة المشتركين</h3>
-<div id="membersList"></div>
-</div>
-
-<div class="card hidden" id="profitsSection">
-<h3>إضافة أرباح إلى حساب مشترك</h3>
-<input id="profitUserId" placeholder="UUID المستخدم">
-<input id="profitAmount" type="number" min="0.01" step="0.01" placeholder="مبلغ الأرباح">
-<input id="profitDescription" placeholder="وصف سبب إضافة الأرباح">
-<button onclick="addProfit()">إضافة الأرباح</button>
-<p id="profitMsg" class="muted"></p>
-</div>
-
-</section>
-</section>
-</main>
 
 <script>
-const SUPABASE_URL = "https://xgngetzbgrrjinlikqpf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1SYJAzl-xOKv2ZI6HdRZ2A_Tej8YRxF";
-const RECEIVE_ADDRESS = "TEwkToFCpLtBrWtBASqifdsBdLcStT92DC";
-const SITE_URL = "https://nawarading.github.io/nawa/";
-
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser = null;
-let isAdmin = false;
-let currentProfile = null;
-let profilesMap = {};
-
-const $ = id => document.getElementById(id);
-const msg = (id,text) => $(id).textContent=text;
-
-/* تسجيل الدخول */
-async function signIn(){
- const email=$("email").value.trim();
- const password=$("password").value;
-
- if(!email||!password){
-  return msg("authMsg","أدخل البريد الإلكتروني وكلمة المرور.");
- }
-
- const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error)return msg("authMsg",error.message);
-
- await startApp(data.user);
-}
-
-/* إنشاء حساب */
-async function signUp(){
- const name=$("newName").value.trim();
- const email=$("newEmail").value.trim();
- const password=$("newPassword").value;
-
- if(!name||!email||!password){
-  return msg("authMsg","يرجى إدخال الاسم والبريد وكلمة المرور.");
- }
-
- if(password.length<6){
-  return msg("authMsg","كلمة المرور يجب ألا تقل عن 6 أحرف.");
- }
-
- const {data,error}=await db.auth.signUp({
-  email:email,
-  password:password,
-  options:{
-   data:{display_name:name},
-   emailRedirectTo:SITE_URL
-  }
- });
-
- if(error)return msg("authMsg",error.message);
-
- if(data.session){
-  await startApp(data.user);
- }else{
-  msg("authMsg","تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني.");
- }
-}
-
-/* استعادة كلمة المرور */
-async function resetPassword(){
- const email=$("email").value.trim();
-
- if(!email){
-  return msg("authMsg","أدخل بريدك الإلكتروني أولاً.");
- }
-
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:SITE_URL
- });
-
- msg("authMsg",error?error.message:"إذا كان البريد مسجلاً ستصلك رسالة الاستعادة.");
-}
-
-/* تسجيل الخروج */
-async function signOut(){
- await db.auth.signOut();
- location.reload();
-}
-
-/* بدء الحساب */
-async function startApp(user){
- currentUser=user;
-
- $("auth").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("userEmail").textContent=user.email||"";
-
- await loadMyProfile();
-
- const {data,error}=await db.rpc("is_nawa_admin");
- isAdmin=!error&&data===true;
-
- if(isAdmin){
-  $("admin").classList.remove("hidden");
- }
-
- await refreshAccount();
-}
-
-/* تحميل ملف المشترك */
-async function loadMyProfile(){
- const {data,error}=await db.from("profiles")
-  .select("user_id,email,display_name,member_number,created_at")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
- if(error){
-  console.error(error);
-  $("userName").textContent="تعذر تحميل بيانات الملف الشخصي.";
-  return;
- }
-
- currentProfile=data;
-
- $("userName").textContent="الاسم: "+(data?.display_name||"مشترك");
- $("memberNumber").textContent="رقم العضوية: "+(data?.member_number||"قيد التحديث");
-}
-
-/* تحديث الحساب */
-async function refreshAccount(){
- await loadWallet();
- await loadHistory();
-
- if(isAdmin){
-  await loadDeposits();
-  await loadClaims();
-  await loadMembers();
- }
-}
-
-/* تحميل الأرصدة */
-async function loadWallet(){
- if(!currentUser)return;
-
- const {data,error}=await db.from("wallet_ledger")
-  .select("movement_type,amount")
-  .eq("user_id",currentUser.id);
-
- if(error){
-  console.error(error);
-  return;
- }
-
- let balance=0;
- let profit=0;
- let withdrawal=0;
-
- (data||[]).forEach(x=>{
-  const amount=Number(x.amount)||0;
-
-  if(x.movement_type==="deposit")balance+=amount;
-  if(x.movement_type==="profit")profit+=amount;
-  if(x.movement_type==="withdrawal")withdrawal+=amount;
- });
-
- $("frozen").textContent=balance.toFixed(2)+" USDT";
- $("profits").textContent=Math.max(0,profit-withdrawal).toFixed(2)+" USDT";
-}
-
-/* سجل الحركات */
-async function loadHistory(){
- const {data,error}=await db.from("wallet_ledger")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(50);
-
- if(error){
-  msg("history",error.message);
-  return;
- }
-
- $("history").innerHTML="";
-
- (data||[]).forEach(x=>{
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=
-   (x.movement_type||"حركة")+" — "+
-   (Number(x.amount)||0).toFixed(2)+" USDT — "+
-   (x.description||"");
-  $("history").appendChild(div);
- });
-
- if(!data||!data.length){
-  msg("history","لا توجد حركات حتى الآن.");
- }
-}
-
-/* إظهار تفاصيل الإيداع */
-function showDeposit(){
- if(!$("plan").value){
-  alert("يرجى اختيار الباقة أولاً");
-  $("depositDetails").classList.add("hidden");
-  return;
- }
-
- $("depositDetails").classList.remove("hidden");
-}
-
-/* نسخ العنوان */
-async function copyAddress(){
- try{
-  await navigator.clipboard.writeText(RECEIVE_ADDRESS);
-  alert("تم نسخ العنوان");
- }catch(e){
-  alert(RECEIVE_ADDRESS);
- }
-}
-
-/* إرسال طلب الإيداع */
-async function submitDeposit(){
- const amount=Number($("plan").value);
- const file=$("receipt").files[0];
-
- if(!amount||!file){
-  return msg("depositMsg","اختر الباقة وارفع صورة الإيصال.");
- }
-
- if(file.size>5*1024*1024){
-  return msg("depositMsg","حجم الصورة يجب ألا يتجاوز 5MB.");
- }
-
- const ext=file.name.split(".").pop().toLowerCase();
-
- if(!["png","jpg","jpeg","webp"].includes(ext)){
-  return msg("depositMsg","صيغة الصورة غير مدعومة.");
- }
-
- const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-
- const {error:uploadError}=await db.storage
-  .from("nawa-receipts")
-  .upload(path,file);
-
- if(uploadError){
-  return msg("depositMsg",uploadError.message);
- }
-
- const {error}=await db.from("deposit_requests").insert({
-  user_id:currentUser.id,
-  plan_amount:amount,
-  receipt_path:path,
-  status:"submitted",
-  network:"TRC20"
- });
-
- if(error){
-  return msg("depositMsg",error.message);
- }
-
- msg("depositMsg","تم إرسال طلب الإيداع للمراجعة. لم تتم إضافة المبلغ إلى الرصيد بعد.");
-
- $("depositDetails").classList.add("hidden");
- $("receipt").value="";
- $("plan").value="";
-}
-
-/* طلب سحب الأرباح */
-async function submitWithdrawal(){
- const amount=Number($("withdrawAmount").value);
- const address=$("withdrawAddress").value.trim();
-
- if(!amount||amount<=0||!address){
-  return msg("withdrawMsg","أدخل مبلغاً صحيحاً وعنوان محفظة.");
- }
-
- if(!address.startsWith("T")||address.length<25){
-  return msg("withdrawMsg","تحقق من عنوان محفظة TRC20.");
- }
-
- const {error}=await db.rpc("create_daily_earnings_claim",{
-  p_wallet_address:address,
-  p_amount:amount
- });
-
- if(error){
-  return msg("withdrawMsg",error.message);
- }
-
- msg("withdrawMsg","تم إرسال طلب السحب للمراجعة. لم يتم التحويل بعد.");
-
- $("withdrawAmount").value="";
- $("withdrawAddress").value="";
-
- await refreshAccount();
-}
-
-/* تحميل بيانات المشتركين */
-async function loadProfilesMap(){
- const {data,error}=await db.from("profiles")
-  .select("user_id,email,display_name,member_number");
-
- if(error){
-  console.error(error);
-  return {};
- }
-
- profilesMap={};
-
- (data||[]).forEach(p=>{
-  profilesMap[p.user_id]=p;
- });
-
- return profilesMap;
-}
-
-function memberLabel(userId){
- const p=profilesMap[userId];
-
- if(!p)return "المستخدم: "+userId;
-
- return "الاسم: "+(p.display_name||"غير محدد")+
-  " | العضوية: "+(p.member_number||"غير محدد")+
-  " | البريد: "+(p.email||"");
-}
-
-/* طلبات الإيداع */
-async function loadDeposits(){
- await loadProfilesMap();
-
- const {data,error}=await db.from("deposit_requests")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(100);
-
- if(error)return msg("depositsList",error.message);
-
- $("depositsList").innerHTML="";
-
- if(!data||!data.length){
-  return msg("depositsList","لا توجد طلبات إيداع.");
- }
-
- data.forEach(x=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const info=document.createElement("p");
-  info.textContent=
-   memberLabel(x.user_id)+
-   " | المبلغ: "+x.plan_amount+" USDT"+
-   " | الحالة: "+x.status;
-
-  div.appendChild(info);
-
-  if(x.receipt_path){
-   const b=document.createElement("button");
-   b.className="secondary";
-   b.textContent="عرض الإيصال";
-   b.onclick=()=>viewReceipt(x.receipt_path);
-   div.appendChild(b);
-  }
-
-  if(x.status==="submitted"){
-   const a=document.createElement("button");
-   a.textContent="موافقة على الإيداع";
-   a.onclick=()=>reviewDeposit(x.id,"verified");
-
-   const r=document.createElement("button");
-   r.className="danger";
-   r.textContent="رفض الطلب";
-   r.onclick=()=>reviewDeposit(x.id,"rejected");
-
-   div.append(a,r);
-  }
-
-  $("depositsList").appendChild(div);
- });
-}
-
-/* عرض الإيصال */
-async function viewReceipt(path){
- const {data,error}=await db.storage
-  .from("nawa-receipts")
-  .createSignedUrl(path,300);
-
- if(error)return alert(error.message);
-
- window.open(data.signedUrl,"_blank");
-}
-
-/* مراجعة الإيداع */
-async function reviewDeposit(id,status){
- if(status==="verified"){
-  if(!confirm("هل تحققت من وصول USDT فعلياً إلى محفظتك؟"))return;
- }
-
- const {error}=await db.rpc("admin_review_deposit",{
-  p_deposit_id:id,
-  p_new_status:status
- });
-
- if(error)return alert(error.message);
-
- alert("تم تحديث طلب الإيداع.");
- await loadDeposits();
- await loadWallet();
- await loadHistory();
-}
-
-/* قائمة المشتركين */
-async function loadMembers(){
- const {data,error}=await db.from("profiles")
-  .select("user_id,email,display_name,member_number,created_at")
-  .order("created_at",{ascending:false})
-  .limit(300);
-
- if(error)return msg("membersList",error.message);
-
- $("membersList").innerHTML="";
-
- if(!data||!data.length){
-  return msg("membersList","لا يوجد مشتركون.");
- }
-
- data.forEach(p=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const title=document.createElement("p");
-  title.textContent=
-   "الاسم: "+(p.display_name||"غير محدد")+
-   " | رقم العضوية: "+(p.member_number||"غير محدد");
-
-  const email=document.createElement("p");
-  email.className="muted";
-  email.textContent="البريد: "+(p.email||"");
-
-  const id=document.createElement("p");
-  id.className="muted";
-  id.textContent="معرّف الحساب: "+p.user_id;
-
-  div.append(title,email,id);
-  $("membersList").appendChild(div);
- });
-}
-
-/* أقسام لوحة المدير */
-function showAdminSection(sectionId){
- ["depositsSection","claimsSection","membersSection","profitsSection"].forEach(id=>{
-  $(id).classList.toggle("hidden",id!==sectionId);
- });
-
- if(sectionId==="depositsSection")loadDeposits();
- if(sectionId==="claimsSection")loadClaims();
- if(sectionId==="membersSection")loadMembers();
-}
-
-/* إضافة أرباح */
-async function addProfit(){
- const userId=$("profitUserId").value.trim();
- const amount=Number($("profitAmount").value);
- const description=$("profitDescription").value.trim();
-
- if(!userId||!amount||amount<=0||!description){
-  return msg("profitMsg","أكمل البيانات المطلوبة.");
- }
-
- if(!confirm("تأكد أن هذا المبلغ يمثل أرباحاً فعلية متحققة قبل إضافته إلى الرصيد القابل للسحب.")){
-  return;
- }
-
- const button=document.querySelector("#profitsSection button");
- button.disabled=true;
- button.textContent="جارٍ الإضافة...";
-
- try{
-  const {error}=await db.rpc("admin_add_profit",{
-   p_amount:amount,
-   p_description:description,
-   p_user_id:userId
-  });
-
-  if(error){
-   msg("profitMsg","تعذر إضافة الأرباح: "+error.message);
-   return;
-  }
-
-  msg("profitMsg","تمت إضافة الحركة إلى سجل المستخدم.");
-  $("profitUserId").value="";
-  $("profitAmount").value="";
-  $("profitDescription").value="";
-
- }catch(e){
-  msg("profitMsg","حدث خطأ: "+e.message);
- }finally{
-  button.disabled=false;
-  button.textContent="إضافة الأرباح";
- }
-}
-
-/* طلبات السحب */
-async function loadClaims(){
- await loadProfilesMap();
-
- const {data,error}=await db.from("daily_earnings_claims")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(100);
-
- if(error)return msg("claimsList",error.message);
-
- $("claimsList").innerHTML="";
-
- if(!data||!data.length){
-  return msg("claimsList","لا توجد طلبات سحب.");
- }
-
- data.forEach(x=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const p=document.createElement("p");
-  p.textContent=
-   memberLabel(x.user_id)+
-   " | المبلغ: "+x.amount+" USDT"+
-   " | المحفظة: "+x.wallet_address+
-   " | الحالة: "+x.status;
-
-  div.appendChild(p);
-
-  if(x.status==="submitted"){
-   const b=document.createElement("button");
-   b.textContent="موافقة وإتمام السحب";
-   b.onclick=()=>reviewClaim(x.id,"approved");
-
-   const r=document.createElement("button");
-   r.className="danger";
-   r.textContent="رفض الطلب";
-   r.onclick=()=>reviewClaim(x.id,"rejected");
-
-   div.append(b,r);
-  }
-
-  $("claimsList").appendChild(div);
- });
-}
-
-/* اعتماد السحب بدون TXID */
-async function reviewClaim(id,status){
- if(status==="approved"){
-  const confirmed=confirm(
-   "هل أرسلت الأرباح فعلياً من محفظتك إلى المستخدم؟\n\nبعد الموافقة سيتم تحديث سجل السحب."
-  );
-
-  if(!confirmed)return;
- }
-
- const {error}=await db.rpc("admin_review_daily_claim",{
-  p_claim_id:id,
-  p_new_status:status,
-  p_txid:null
- });
-
- if(error)return alert(error.message);
-
- alert(status==="approved"?"تم تحديث طلب السحب.":"تم رفض طلب السحب.");
-
- await loadClaims();
- await loadWallet();
- await loadHistory();
-}
-
-/* استعادة الجلسة */
-db.auth.getSession().then(({data,error})=>{
- if(error){
-  console.error(error);
-  return;
- }
-
- if(data.session){
-  startApp(data.session.user);
- }
+const earningsPlan = document.getElementById("earningsPlan");
+const earningsAmount = document.getElementById("earningsAmount");
+const claimButton = document.getElementById("claimEarningsBtn");
+const earningsTimer = document.getElementById("earningsTimer");
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const storageKey = "nawa_daily_estimate_last_click";
+
+earningsPlan.addEventListener("change", function () {
+  earningsAmount.textContent = this.value + " USDT";
 });
-</script>
 
-</body>
-</html>
+function claimDailyEstimate() {
+  const lastClick = Number(localStorage.getItem(storageKey) || 0);
+
+  if (Date.now() - lastClick < DAY_MS) return;
+
+  localStorage.setItem(storageKey, String(Date.now()));
+  updateEarningsTimer();
+}
+
+function updateEarningsTimer() {
+  const lastClick = Number(localStorage.getItem(storageKey) || 0);
+  const remaining = DAY_MS - (Date.now() - lastClick);
+
+  if (remaining <= 0) {
+    claimButton.disabled = false;
+    claimButton.textContent = "اضغط لاستلام أرباح اليوم";
+    earningsTimer.textContent = "الزر متاح الآن";
+    return;
+  }
+
+  claimButton.disabled = true;
+  claimButton.textContent = "تم تسجيل ضغط اليوم";
+
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  earningsTimer.textContent =
+    "الوقت المتبقي: " +
+    String(hours).padStart(2, "0") + ":" +
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+updateEarningsTimer();
+setInterval(updateEarningsTimer, 1000);
+</script>
