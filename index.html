@@ -19,9 +19,10 @@ input,select{width:100%;padding:13px;margin:8px 0;background:#080d14;color:white
 button{padding:12px 17px;margin:5px 3px;border:0;border-radius:8px;background:#c6a34e;color:#111;font-weight:bold;cursor:pointer}
 button.secondary{background:#303946;color:white}
 button.danger{background:#8f3434;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
 .muted{color:#aaa;font-size:13px}
 .gold{color:#d6b45c}
-.balance{font-size:30px;color:#d6b45c;font-weight:bold;margin:15px 0}
+.balance{font-size:25px;color:#d6b45c;font-weight:bold;margin:8px 0}
 .hidden{display:none!important}
 .item{padding:13px;border-bottom:1px solid #333;line-height:1.8;overflow-wrap:anywhere}
 .status{color:#d6b45c}
@@ -30,10 +31,30 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .table-wrap{overflow-x:auto}
 .notice{padding:12px;background:#292315;border-radius:8px;color:#e8d59c;line-height:1.7}
 #message{padding:10px;color:#e7c76d;line-height:1.6}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
-.stat{background:#0a1018;border:1px solid #554727;border-radius:12px;padding:17px 10px;text-align:center;min-width:0}
-.stat .number{font-size:27px;font-weight:bold;color:#d6b45c;margin-top:9px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.stat{background:#0a1018;border:1px solid #554727;border-radius:12px;padding:15px 10px;text-align:center;min-width:0}
+.stat .number{font-size:23px;font-weight:bold;color:#d6b45c;margin-top:9px;overflow-wrap:anywhere}
 .stat .label{font-size:13px;color:#bbb;line-height:1.5}
+.capital-card{
+ background:linear-gradient(135deg,#2b2413,#111720 75%);
+ border:1px solid #b89545;border-radius:15px;
+ padding:25px 15px;text-align:center;margin:17px 0 12px;
+}
+.capital-card .label{font-size:15px;color:#e8d59c}
+.capital-card .number{font-size:38px;font-weight:bold;color:#e2bd60;margin-top:12px;overflow-wrap:anywhere}
+.small-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.small-stat{
+ background:#0a1018;border:1px solid #3d4652;border-radius:11px;
+ padding:14px 9px;text-align:center;min-width:0
+}
+.small-stat .label{font-size:12px;color:#aaa;line-height:1.5}
+.small-stat .number{font-size:21px;font-weight:bold;color:#d6b45c;margin-top:8px;overflow-wrap:anywhere}
+.wallet-balance{
+ background:#151a21;border:1px solid #66532c;border-radius:12px;
+ padding:15px;text-align:center;margin-top:12px
+}
+.wallet-balance .label{color:#bbb;font-size:13px}
+.wallet-balance .number{font-size:27px;font-weight:bold;color:#e2bd60;margin-top:8px;overflow-wrap:anywhere}
 .admin-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
 .plan{background:#0a1018;border:1px solid #66532c;border-radius:13px;padding:17px;text-align:center}
@@ -42,10 +63,15 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .plan button{width:100%;margin:8px 0 0}
 .plan.selected{border:2px solid #d6b45c;background:#19170f}
 .plan-result{background:#171b20;border:1px solid #66532c;border-radius:12px;padding:16px;margin-top:15px;line-height:1.9}
+.okx-box{border:1px solid #66532c;background:#0b1119;border-radius:12px;padding:17px;margin-top:12px}
+.okx-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #303946;flex-wrap:wrap}
+.okx-row:last-child{border-bottom:0}
+.disabled-label{display:inline-block;background:#512c2c;color:#ffbaba;padding:7px 12px;border-radius:8px;font-size:13px;margin-top:10px}
 @media(max-width:520px){
-.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-.stat .number{font-size:24px}
-.plans{grid-template-columns:1fr}
+ .stat .number{font-size:21px}
+ .plans{grid-template-columns:1fr}
+ .capital-card .number{font-size:32px}
+ .small-stat .number{font-size:19px}
 }
 </style>
 </head>
@@ -86,15 +112,57 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 <div class="panel">
 <h2>محفظتي التجريبية</h2>
 <div class="notice">جميع الأرقام افتراضية لأغراض التجربة فقط. لا تمثل أموالاً حقيقية أو أرباحاً مستحقة ولا يمكن سحبها أو تحويلها.</div>
-<div class="stats">
-<div class="stat"><div class="label">رأس المال الافتراضي</div><div class="number" id="walletCapital">0.00</div></div>
-<div class="stat"><div class="label">الأرباح الافتراضية</div><div class="number" id="walletProfits">0.00</div></div>
-<div class="stat"><div class="label">العمولات الافتراضية</div><div class="number" id="walletReferrals">0.00</div></div>
-<div class="stat"><div class="label">المسحوبات الافتراضية</div><div class="number" id="walletWithdrawals">0.00</div></div>
+
+<div class="capital-card">
+<div class="label">رأس المال الافتراضي</div>
+<div class="number" id="walletCapital">0.00</div>
+<div class="muted">USDT — قيمة افتراضية</div>
 </div>
-<div class="muted">صافي الرصيد الافتراضي</div>
-<div class="balance"><span id="walletAvailable">0.00</span> USDT</div>
+
+<div class="small-stats">
+<div class="small-stat">
+<div class="label">الأرباح الافتراضية</div>
+<div class="number" id="walletProfits">0.00</div>
+</div>
+<div class="small-stat">
+<div class="label">العمولات الافتراضية</div>
+<div class="number" id="walletReferrals">0.00</div>
+</div>
+<div class="small-stat">
+<div class="label">المسحوبات الافتراضية</div>
+<div class="number" id="walletWithdrawals">0.00</div>
+</div>
+</div>
+
+<div class="wallet-balance">
+<div class="label">صافي الرصيد الافتراضي</div>
+<div class="number"><span id="walletAvailable">0.00</span> USDT</div>
+</div>
+
 <button class="secondary" onclick="loadWalletLedger()">تحديث المحفظة</button>
+</div>
+
+<div class="panel">
+<h2>الإيداع عبر OKX</h2>
+<div class="notice">
+قسم الإيداع قيد التجهيز. لا ترسل أي USDT إلى أي عنوان حالياً.
+لا يتم تسجيل التحويلات أو التحقق منها في هذه النسخة.
+</div>
+<div class="okx-box">
+<div class="okx-row">
+<span>الأصل الرقمي</span>
+<b class="gold">USDT</b>
+</div>
+<div class="okx-row">
+<span>الشبكة</span>
+<b class="gold">TRON (TRC20)</b>
+</div>
+<div class="okx-row">
+<span>حالة الإيداع</span>
+<span class="disabled-label">غير مفعّل حالياً</span>
+</div>
+<p class="muted">سيتم تفعيل الإيداع فقط بعد تجهيز نظام آمن للتحقق من وصول التحويلات وتسجيلها.</p>
+</div>
 </div>
 
 <div class="panel">
