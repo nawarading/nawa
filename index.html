@@ -22,7 +22,6 @@ button.danger{background:#8f3434;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
 .muted{color:#aaa;font-size:13px}
 .gold{color:#d6b45c}
-.balance{font-size:25px;color:#d6b45c;font-weight:bold;margin:8px 0}
 .hidden{display:none!important}
 .item{padding:13px;border-bottom:1px solid #333;line-height:1.8;overflow-wrap:anywhere}
 .status{color:#d6b45c}
@@ -35,24 +34,14 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .stat{background:#0a1018;border:1px solid #554727;border-radius:12px;padding:15px 10px;text-align:center;min-width:0}
 .stat .number{font-size:23px;font-weight:bold;color:#d6b45c;margin-top:9px;overflow-wrap:anywhere}
 .stat .label{font-size:13px;color:#bbb;line-height:1.5}
-.capital-card{
- background:linear-gradient(135deg,#2b2413,#111720 75%);
- border:1px solid #b89545;border-radius:15px;
- padding:25px 15px;text-align:center;margin:17px 0 12px;
-}
+.capital-card{background:linear-gradient(135deg,#2b2413,#111720 75%);border:1px solid #b89545;border-radius:15px;padding:25px 15px;text-align:center;margin:17px 0 12px}
 .capital-card .label{font-size:15px;color:#e8d59c}
 .capital-card .number{font-size:38px;font-weight:bold;color:#e2bd60;margin-top:12px;overflow-wrap:anywhere}
 .small-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.small-stat{
- background:#0a1018;border:1px solid #3d4652;border-radius:11px;
- padding:14px 9px;text-align:center;min-width:0
-}
+.small-stat{background:#0a1018;border:1px solid #3d4652;border-radius:11px;padding:14px 9px;text-align:center;min-width:0}
 .small-stat .label{font-size:12px;color:#aaa;line-height:1.5}
 .small-stat .number{font-size:21px;font-weight:bold;color:#d6b45c;margin-top:8px;overflow-wrap:anywhere}
-.wallet-balance{
- background:#151a21;border:1px solid #66532c;border-radius:12px;
- padding:15px;text-align:center;margin-top:12px
-}
+.wallet-balance{background:#151a21;border:1px solid #66532c;border-radius:12px;padding:15px;text-align:center;margin-top:12px}
 .wallet-balance .label{color:#bbb;font-size:13px}
 .wallet-balance .number{font-size:27px;font-weight:bold;color:#e2bd60;margin-top:8px;overflow-wrap:anywhere}
 .admin-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -62,16 +51,19 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 .plan .daily{font-size:22px;font-weight:bold;margin:10px 0}
 .plan button{width:100%;margin:8px 0 0}
 .plan.selected{border:2px solid #d6b45c;background:#19170f}
-.plan-result{background:#171b20;border:1px solid #66532c;border-radius:12px;padding:16px;margin-top:15px;line-height:1.9}
 .okx-box{border:1px solid #66532c;background:#0b1119;border-radius:12px;padding:17px;margin-top:12px}
 .okx-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #303946;flex-wrap:wrap}
 .okx-row:last-child{border-bottom:0}
 .disabled-label{display:inline-block;background:#512c2c;color:#ffbaba;padding:7px 12px;border-radius:8px;font-size:13px;margin-top:10px}
+.deposit-amount{font-size:36px;font-weight:bold;color:#e2bd60;text-align:center;padding:20px;background:#0a1018;border:1px solid #66532c;border-radius:12px;margin:15px 0}
+.deposit-detail{padding:13px;border-bottom:1px solid #333;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.deposit-action{width:100%;margin-top:15px;padding:15px;font-size:16px}
 @media(max-width:520px){
  .stat .number{font-size:21px}
  .plans{grid-template-columns:1fr}
  .capital-card .number{font-size:32px}
  .small-stat .number{font-size:19px}
+ .deposit-amount{font-size:30px}
 }
 </style>
 </head>
@@ -149,18 +141,9 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 لا يتم تسجيل التحويلات أو التحقق منها في هذه النسخة.
 </div>
 <div class="okx-box">
-<div class="okx-row">
-<span>الأصل الرقمي</span>
-<b class="gold">USDT</b>
-</div>
-<div class="okx-row">
-<span>الشبكة</span>
-<b class="gold">TRON (TRC20)</b>
-</div>
-<div class="okx-row">
-<span>حالة الإيداع</span>
-<span class="disabled-label">غير مفعّل حالياً</span>
-</div>
+<div class="okx-row"><span>الأصل الرقمي</span><b class="gold">USDT</b></div>
+<div class="okx-row"><span>الشبكة</span><b class="gold">TRON (TRC20)</b></div>
+<div class="okx-row"><span>حالة الإيداع</span><span class="disabled-label">غير مفعّل حالياً</span></div>
 <p class="muted">سيتم تفعيل الإيداع فقط بعد تجهيز نظام آمن للتحقق من وصول التحويلات وتسجيلها.</p>
 </div>
 </div>
@@ -170,41 +153,94 @@ td,th{padding:10px;border-bottom:1px solid #333;text-align:right;overflow-wrap:a
 <div id="myWalletLedger" class="muted">جارٍ تحميل الحركات...</div>
 </div>
 
-<div class="panel">
+<!-- قائمة الباقات -->
+<div class="panel" id="plansPanel">
 <h2>باقات نواة التجريبية</h2>
-<p class="muted">اختر باقة لمشاهدة تفاصيل المحاكاة.</p>
+<p class="muted">اختر باقة لمشاهدة تفاصيلها وصفحة الإيداع الخاصة بها.</p>
 <div class="notice">الأرقام اليومية أمثلة افتراضية فقط، ولا تمثل عائداً مضموناً أو مستحقاً. لا يتم إيداع أو دفع أو سحب أموال حقيقية.</div>
+
 <div class="plans">
 <div class="plan" id="plan-100">
 <h3>الباقة الأولى</h3>
-<div class="amount">100$</div>
+<div class="amount">100 USDT</div>
 <div class="muted">قيمة افتراضية</div>
 <div class="daily">2$ يومياً</div>
 <button onclick="selectPlan(100,2)">عرض الباقة</button>
 </div>
+
 <div class="plan" id="plan-500">
 <h3>الباقة الثانية</h3>
-<div class="amount">500$</div>
+<div class="amount">500 USDT</div>
 <div class="muted">قيمة افتراضية</div>
 <div class="daily">10$ يومياً</div>
 <button onclick="selectPlan(500,10)">عرض الباقة</button>
 </div>
+
 <div class="plan" id="plan-1000">
 <h3>الباقة الثالثة</h3>
-<div class="amount">1,000$</div>
+<div class="amount">1,000 USDT</div>
 <div class="muted">قيمة افتراضية</div>
 <div class="daily">30$ يومياً</div>
 <button onclick="selectPlan(1000,30)">عرض الباقة</button>
 </div>
+
 <div class="plan" id="plan-5000">
 <h3>الباقة الرابعة</h3>
-<div class="amount">5,000$</div>
+<div class="amount">5,000 USDT</div>
 <div class="muted">قيمة افتراضية</div>
 <div class="daily">200$ يومياً</div>
 <button onclick="selectPlan(5000,200)">عرض الباقة</button>
 </div>
 </div>
-<div id="planResult" class="plan-result hidden"></div>
+</div>
+
+<!-- صفحة تفاصيل الباقة والإيداع -->
+<div class="panel hidden" id="depositPage">
+<button class="secondary" onclick="backToPlans()">رجوع إلى الباقات</button>
+<h2>تفاصيل الباقة والإيداع</h2>
+<p class="muted">تفاصيل الباقة التي اخترتها تظهر هنا تلقائياً.</p>
+
+<div class="okx-box">
+<div class="deposit-detail">
+<span>الباقة المختارة</span>
+<b class="gold" id="depositPlanName">—</b>
+</div>
+<div class="deposit-detail">
+<span>قيمة الباقة</span>
+<b class="gold" id="depositPlanAmount">—</b>
+</div>
+<div class="deposit-detail">
+<span>الرقم اليومي الافتراضي</span>
+<b class="gold" id="depositPlanDaily">—</b>
+</div>
+</div>
+
+<h3>مبلغ الإيداع المطلوب</h3>
+<div class="deposit-amount"><span id="depositAmountDisplay">0</span> USDT</div>
+
+<label>مبلغ الإيداع</label>
+<input id="planDepositAmount" type="number" readonly>
+
+<div class="okx-box">
+<div class="deposit-detail">
+<span>الأصل الرقمي</span>
+<b class="gold">USDT</b>
+</div>
+<div class="deposit-detail">
+<span>الشبكة</span>
+<b class="gold">TRON (TRC20)</b>
+</div>
+<div class="deposit-detail">
+<span>حالة الإيداع</span>
+<span class="disabled-label">تجريبي فقط — غير مفعّل</span>
+</div>
+</div>
+
+<div class="notice" style="margin-top:15px">
+هذه صفحة طلب إيداع تجريبي فقط. لا ترسل أي USDT، ولا يوجد حالياً عنوان استقبال أو تحقق من تحويلات البلوكشين. المبلغ المعروض لا يعني أن عملية دفع تمت.
+</div>
+
+<button class="deposit-action" onclick="submitPlanDeposit()">إرسال طلب الإيداع التجريبي</button>
 </div>
 
 <div class="panel">
@@ -293,6 +329,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
 let isAdmin=false;
+let selectedPlanAmount=0;
 
 function message(text){
  document.getElementById("message").textContent=text;
@@ -321,16 +358,54 @@ function movementText(type){
  })[type]||"حركة تجريبية";
 }
 
+/* فتح صفحة الإيداع الخاصة بكل باقة */
 function selectPlan(amount,daily){
+ selectedPlanAmount=amount;
+
  document.querySelectorAll(".plan").forEach(el=>el.classList.remove("selected"));
  const selected=document.getElementById("plan-"+amount);
  if(selected)selected.classList.add("selected");
- const result=document.getElementById("planResult");
- result.classList.remove("hidden");
- result.innerHTML=`<h3>تفاصيل الباقة التجريبية</h3>
- قيمة الباقة الافتراضية: <b class="gold">${amount.toLocaleString("en-US")}$</b><br>
- الرقم اليومي الافتراضي: <b class="gold">${daily}$</b>
- <p class="muted">هذه أرقام توضيحية فقط، وليست عائداً مضموناً أو حقاً مالياً.</p>`;
+
+ const names={
+ 100:"الباقة الأولى",
+ 500:"الباقة الثانية",
+ 1000:"الباقة الثالثة",
+ 5000:"الباقة الرابعة"
+ };
+
+ document.getElementById("depositPlanName").textContent=names[amount]||"الباقة المختارة";
+ document.getElementById("depositPlanAmount").textContent=money(amount)+" USDT";
+ document.getElementById("depositPlanDaily").textContent=money(daily)+" USDT (رقم توضيحي)";
+ document.getElementById("depositAmountDisplay").textContent=money(amount);
+ document.getElementById("planDepositAmount").value=amount;
+
+ document.getElementById("plansPanel").classList.add("hidden");
+ document.getElementById("depositPage").classList.remove("hidden");
+
+ document.getElementById("requestType").value="deposit";
+ document.getElementById("requestAmount").value=amount;
+
+ document.getElementById("depositPage").scrollIntoView({behavior:"smooth",block:"start"});
+ message("تم اختيار الباقة. راجع تفاصيل طلب الإيداع التجريبي.");
+}
+
+function backToPlans(){
+ document.getElementById("depositPage").classList.add("hidden");
+ document.getElementById("plansPanel").classList.remove("hidden");
+ selectedPlanAmount=0;
+ document.getElementById("plansPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* إرسال طلب الإيداع التجريبي للباقة المختارة */
+async function submitPlanDeposit(){
+ if(!currentUser)return message("سجّل الدخول أولاً.");
+ if(!selectedPlanAmount)return message("اختر باقة أولاً.");
+
+ document.getElementById("requestType").value="deposit";
+ document.getElementById("requestAmount").value=selectedPlanAmount;
+
+ await createRequest();
+
 }
 
 async function signUp(){
