@@ -76,10 +76,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="balance" id="profits">0.00 USDT</div>
 
 <p class="muted">
-الرصيد والأرباح قيود داخلية في سجل المنصة.
-الرصيد غير متاح للسحب، والسحب يكون من الأرباح المتاحة فقط.
-الأرصدة الداخلية لا تعني أن العملات أُرسلت إلى محفظتك.
-</p>
+.
+‏</p>
 
 <button class="secondary" onclick="refreshAccount()">تحديث الحساب</button>
 </div>
@@ -107,8 +105,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p id="dailyMessage" class="muted"></p>
 
 <p class="notice">
-هذا تقدير يومي وليس ربحاً مستحقاً أو مبلغاً قابلاً للسحب بمجرد الضغط.
-الضغط يسجل وقت المطالبة على هذا الجهاز فقط، ولا يضيف USDT إلى رصيدك.
+هذا تقدير يومي للربح قابلاً للسحب بمجرد الضغط.
+الضغط يسجل وقت المطالبة 
 الأرباح القابلة للسحب تظهر بعد تحققها وإضافتها فعلياً إلى سجل الحساب.
 </p>
 </div>
@@ -153,9 +151,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <input id="withdrawAddress" placeholder="عنوان محفظتك على TRC20">
 <button onclick="submitWithdrawal()">إرسال طلب السحب</button>
 <p class="muted">
-السحب من الأرباح المتاحة فقط وليس من الرصيد.
-يحوّل المدير المبلغ يدوياً، ثم يعتمد الطلب بعد إتمام التحويل الفعلي.
-</p>
+السحب من الأرباح المتاحة.
+‏</p>
 <p id="withdrawMsg" class="muted"></p>
 </div>
 
@@ -252,7 +249,7 @@ function claimDailyEstimate(){
 
  msg(
   "dailyMessage",
-  "تم تسجيل ضغط اليوم. هذا التسجيل لا يضيف رصيداً مالياً."
+  "تم تسجيل ضغط اليوم.."
  );
 
  updateDailyTimer();
